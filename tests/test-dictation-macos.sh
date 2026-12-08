@@ -202,6 +202,8 @@ printf 'PASS: the dictation step registers its write-access preflight\n'
 
 # --- A mocked Apple Silicon machine ------------------------------------------
 
+# new_test_root: build a fixture root and leave it in TEST_ROOT. Call it directly,
+# not in $(...), so the root registers for cleanup in this shell.
 new_test_root() {
   test_new_root
   local root="$TEST_ROOT"
@@ -279,7 +281,6 @@ printf '%s\n' "$value"
 EOF_DEFAULTS
 
   chmod +x "$bin/curl" "$bin/hdiutil" "$bin/ditto" "$bin/defaults"
-  printf '%s\n' "$root"
 }
 
 fixture_environment() {
@@ -374,7 +375,8 @@ RUN_AS=()
 
 # --- The standalone dry run mutates nothing ----------------------------------
 
-root="$(new_test_root)"
+new_test_root
+root="$TEST_ROOT"
 MOCK_PAYLOAD_PATH="$root/payload/GhostPepper.dmg"
 STAGED_INSTALLER="$(stage_repository "$root")"
 
@@ -438,7 +440,8 @@ printf 'PASS: rerunning at the pinned version downloads nothing and rewrites not
 
 # --- A digest mismatch installs nothing --------------------------------------
 
-root="$(new_test_root)"
+new_test_root
+root="$TEST_ROOT"
 MOCK_PAYLOAD_PATH="$root/payload/GhostPepper.dmg"
 STAGED_INSTALLER="$(stage_repository "$root")"
 # Staging recorded the digest of the payload as it was; changing the payload
@@ -455,7 +458,8 @@ printf 'PASS: a digest mismatch stops before mounting and installs nothing\n'
 
 # --- A failed copy still detaches and leaves nothing behind ------------------
 
-root="$(new_test_root)"
+new_test_root
+root="$TEST_ROOT"
 MOCK_PAYLOAD_PATH="$root/payload/GhostPepper.dmg"
 STAGED_INSTALLER="$(stage_repository "$root")"
 
@@ -473,7 +477,8 @@ printf 'PASS: a failed copy detaches the image and writes no state\n'
 
 # --- A disk image without the expected bundle is refused ---------------------
 
-root="$(new_test_root)"
+new_test_root
+root="$TEST_ROOT"
 MOCK_PAYLOAD_PATH="$root/payload/GhostPepper.dmg"
 STAGED_INSTALLER="$(stage_repository "$root")"
 
@@ -486,7 +491,8 @@ printf 'PASS: a disk image without the expected bundle is refused and detached\n
 
 # --- An install replaces a build that is not the pinned one ------------------
 
-root="$(new_test_root)"
+new_test_root
+root="$TEST_ROOT"
 MOCK_PAYLOAD_PATH="$root/payload/GhostPepper.dmg"
 STAGED_INSTALLER="$(stage_repository "$root")"
 mkdir -p "$root/applications/$pinned_app/Contents/MacOS"
@@ -512,7 +518,8 @@ printf 'PASS: a build other than the pinned one is replaced\n'
 # before any step runs, and the step refuses it again in case the answer
 # changed in between.
 
-root="$(new_test_root)"
+new_test_root
+root="$TEST_ROOT"
 MOCK_PAYLOAD_PATH="$root/payload/GhostPepper.dmg"
 STAGED_INSTALLER="$(stage_repository "$root")"
 chmod 0555 "$root/applications"
@@ -551,7 +558,8 @@ chmod 0755 "$root/applications"
 # to the applications directory, so an account that cannot write there any
 # more (a time-limited administrator whose grant has expired) still passes.
 
-root="$(new_test_root)"
+new_test_root
+root="$TEST_ROOT"
 MOCK_PAYLOAD_PATH="$root/payload/GhostPepper.dmg"
 STAGED_INSTALLER="$(stage_repository "$root")"
 mkdir -p "$root/applications/$pinned_app/Contents/MacOS"
@@ -584,7 +592,8 @@ printf 'PASS: nothing the installer creates lands inside the repository\n'
 
 # The one file it writes under the user's configuration holds the pin, not
 # anything the user said, and no credential.
-root="$(new_test_root)"
+new_test_root
+root="$TEST_ROOT"
 MOCK_PAYLOAD_PATH="$root/payload/GhostPepper.dmg"
 STAGED_INSTALLER="$(stage_repository "$root")"
 run_installer "$root"
