@@ -128,8 +128,13 @@ macos_applications_dir() {
   printf '%s\n' "${MACOS_APPLICATIONS_DIR:-/Applications}"
 }
 
+# The prefix follows homebrew_path, so a test that points HOMEBREW_BIN at a
+# fixture also keeps the host's real /opt/homebrew tools off PATH. A real run
+# resolves to /opt/homebrew, which require_native_homebrew insists on.
 activate_homebrew_path() {
-  export PATH="/opt/homebrew/opt/coreutils/libexec/gnubin:/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
+  local prefix
+  prefix="$(dirname -- "$(dirname -- "$(homebrew_path)")")"
+  export PATH="$prefix/opt/coreutils/libexec/gnubin:$prefix/bin:$prefix/sbin:$PATH"
 }
 
 require_native_homebrew() {
