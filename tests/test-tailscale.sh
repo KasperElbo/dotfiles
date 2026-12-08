@@ -767,6 +767,26 @@ assert_not_contains "$TEST_OUTPUT" 'Until then'
 rm -rf -- "$root"
 printf 'PASS: macOS with no command-line tool anywhere falls back to full guidance\n'
 
+# Without jq the state cannot be read at all, so the tools are never asked.
+# The suite's isolated PATH is one directory of links, so a copy of it without
+# jq hides jq wherever the host installed it. The installer's own Homebrew
+# directories come from HOMEBREW_BIN, which points into the fixture, so a real
+# /opt/homebrew/bin/jq cannot answer either.
+root="$(new_macos_root)"
+mkdir "$root/no-jq"
+for tool in "$PATH"/*; do
+  [[ "${tool##*/}" == jq ]] || ln -s -- "$(readlink -- "$tool")" "$root/no-jq/${tool##*/}"
+done
+PATH="$root/no-jq" run_macos_installer "$root" true MOCK_PATH_STATE=Running \
+  MOCK_BUNDLE_STATE=Running
+assert_success
+assert_contains "$TEST_OUTPUT" 'its connection state could not be read'
+assert_contains "$TEST_OUTPUT" "(jq is not available to read 'tailscale status --json')."
+assert_full_guidance
+assert_file_not_contains "$root/commands.log" 'tailscale['
+rm -rf -- "$root"
+printf 'PASS: macOS without jq falls back to full guidance\n'
+
 # --- repository hygiene: no embedded credentials -----------------------
 #
 # Flag names like --advertise-exit-node or --accept-routes are expected to
