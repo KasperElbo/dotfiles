@@ -339,7 +339,7 @@ coherence_report() {
   [[ -n "$rows" ]] || die "The pin freshness manifest has no rows: $PIN_FRESHNESS_MANIFEST"
 
   work_dir="$(mktemp -d)" || die "Could not create a private download directory"
-  chmod 700 -- "$work_dir"
+  chmod -- 700 "$work_dir"
   # shellcheck disable=SC2064 # The directory is fixed now, and removed on exit.
   trap "rm -rf -- '$work_dir'" EXIT
 

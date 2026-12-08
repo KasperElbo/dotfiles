@@ -1381,7 +1381,7 @@ install_staged_script() {
   local work_dir staged digest curl_home run_path
 
   work_dir="$(mktemp -d)" || die "Could not create a staging directory for $name"
-  chmod 700 -- "$work_dir"
+  chmod -- 700 "$work_dir"
   AI_STAGING_DIRS+=("$work_dir")
   staged="$work_dir/install.sh"
 
