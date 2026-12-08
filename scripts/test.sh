@@ -188,6 +188,27 @@ else
   tests=("${default_tests[@]}")
 fi
 
+runner_temp_paths=()
+remove_runner_temp_paths() {
+  ((${#runner_temp_paths[@]} == 0)) || rm -rf -- "${runner_temp_paths[@]}"
+}
+trap remove_runner_temp_paths EXIT
+
+# Choosing a supported Bash for the runner is not enough on its own: the suites
+# are `#!/usr/bin/env bash`, and so are the scripts and stubs they start, so on
+# a Mac whose PATH finds Apple's 3.2 first every one of them ran under 3.2
+# while the runner ran under the Bash it had just selected. A suite written for
+# 4.4 then failed to parse, or worse stopped at the parse error with status 0.
+# So that interpreter is what `bash` means on the suites' PATH as well, through
+# a directory holding nothing else, so no other host tool moves. Where PATH
+# already finds a supported Bash, as on Linux, nothing changes.
+if ! modern_bash_is_supported "$(type -P bash || true)"; then
+  suite_bash_dir="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-test-bash.XXXXXX")" || exit 2
+  runner_temp_paths+=("$suite_bash_dir")
+  ln -s -- "$BASH" "$suite_bash_dir/bash" || exit 2
+  export PATH="$suite_bash_dir:$PATH"
+fi
+
 required_commands=()
 if [[ -n "${DOTFILES_TEST_REQUIRED_COMMANDS:-}" ]]; then
   read -r -a required_commands <<<"$DOTFILES_TEST_REQUIRED_COMMANDS"
@@ -275,7 +296,7 @@ if ((${#selected_tests[@]} == 0)); then
   else
     check_outcome_trace="$(mktemp -t dotfiles-verify-trace.XXXXXX)"
     export DOTFILES_VERIFY_TRACE="$check_outcome_trace"
-    trap 'rm -f "$check_outcome_trace"' EXIT
+    runner_temp_paths+=("$check_outcome_trace")
   fi
 fi
 
