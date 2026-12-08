@@ -126,7 +126,7 @@ install_bootstrap_tool() {
     die "Could not read the pinned digest for $artifact"
 
   work_dir="$(mktemp -d)" || die "Could not create a staging directory for $tool"
-  chmod 700 -- "$work_dir"
+  chmod -- 700 "$work_dir"
   # Every step carries its own guard. The subshell is the condition of an
   # `if !`, where Bash suppresses errexit and a `set -e` inside does not bring
   # it back, so a step without one is carried past and only the last command's
