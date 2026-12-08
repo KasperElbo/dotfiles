@@ -356,8 +356,10 @@ emit_environment_report() {
   printf '    "$(stat -c %%a "$CURL_HOME/netrc" 2>/dev/null || stat -f %%Lp "$CURL_HOME/netrc")" >>"$report"\n'
   # A verdict, never the value: the fixture compares against what the suite
   # says it passed, so no secret-shaped string reaches a file or the log.
+  # The awk program is single-quoted: Apple's /bin/sh is Bash 3.2, which
+  # mis-parses escaped double quotes inside a double-quoted "$(...)".
   printf '  printf "netrc_hosts=%%s\\n" \\\n'
-  printf '    "$(awk "/^machine /{ printf \\"%%s \\", \\$2 }" "$CURL_HOME/netrc")" >>"$report"\n'
+  printf '    "$(awk '\''/^machine /{ printf "%%s ", $2 }'\'' "$CURL_HOME/netrc")" >>"$report"\n'
   printf '  printf "netrc_lines=%%s\\n" "$(grep -c . "$CURL_HOME/netrc")" >>"$report"\n'
   # The expected value is written into the script here, while the fixture
   # still sees it: the installer runs under a minimal environment that does not
