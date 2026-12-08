@@ -1,4 +1,18 @@
 #!/usr/bin/env bash
+
+# Run directly, this is `#!/usr/bin/env bash`, which resolves to Apple's Bash
+# 3.2 whenever Homebrew is not ahead of /bin on PATH. lib/verify.sh reaches
+# install-selection.sh through install-lifecycle.sh, and its opening
+# `declare -A` fails at source time under 3.2, leaving the optional-capability
+# dispatch to read arrays that were never declared. Choose the interpreter
+# first, re-executing this same file with the original arguments if the one in
+# hand is too old, as `theme` and `./doctor` do; everything down to that guard
+# stays inside the 3.2 dialect.
+script_path="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/${BASH_SOURCE[0]##*/}"
+# shellcheck source=../../../common/lib/modern-bash.sh
+. "$(dirname "${BASH_SOURCE[0]}")/../../../common/lib/modern-bash.sh"
+modern_bash_reexec platforms/macos/scripts/verify.sh "$script_path" "$@" || exit 2
+
 set -u
 
 # shellcheck source=../../../common/lib/common.sh

@@ -1034,6 +1034,17 @@ printf 'PASS: every counted documentation claim matches the tree\n'
 claim_scratch="$TEST_ROOT/claims"
 mkdir -p "$claim_scratch"
 
+# sed_in_place <script> <file>: an in-place sed edit that BSD and GNU sed both
+# read the same way. Their -i disagree on the backup suffix -- GNU takes it
+# attached and optional, BSD requires one as the next argument -- so BSD reads
+# `sed -i 's/.../' page` as a suffix and a script named after the page, and the
+# page is never doctored. The Octo case inserts with the POSIX `i\` rather than
+# a `\n` in the replacement, which only GNU turns into a newline.
+sed_in_place() {
+  sed "$1" "$2" >"$claim_scratch/sed-in-place" &&
+    cat "$claim_scratch/sed-in-place" >"$2"
+}
+
 claim_negative() {
   local claim="$1" page="$2" needle="$3" backup
   shift 3
@@ -1049,34 +1060,36 @@ claim_negative() {
 # One generator dropped from the list step 4 hands a contributor.
 claim_negative generators docs/capabilities.md \
   'scripts/render-file-ownership.py reads config/capabilities.tsv but the page does not tell a contributor to regenerate it' \
-  sed -i '/render-file-ownership\.py/d' "$repo_root/docs/capabilities.md"
+  sed_in_place '/render-file-ownership\.py/d' "$repo_root/docs/capabilities.md"
 
 # The generator count left behind after a seventh generator is added.
 claim_negative generators docs/capabilities.md \
   'says 7 generators read config/capabilities.tsv, but 6 do' \
-  sed -i 's/^   Six generators read/   Seven generators read/' \
+  sed_in_place 's/^   Six generators read/   Seven generators read/' \
   "$repo_root/docs/capabilities.md"
 
 # The manifest count the README carried while config/ already held one more.
 claim_negative manifests README.md \
   'says 11 manifests under config/, but it holds 12' \
-  sed -i 's/^Twelve manifests under/Eleven manifests under/' "$repo_root/README.md"
+  sed_in_place 's/^Twelve manifests under/Eleven manifests under/' "$repo_root/README.md"
 
 # A manifest that exists but never made it into the table.
 claim_negative manifests README.md \
   'the manifest table does not list config/tool-floors.tsv' \
-  sed -i '/^| `config\/tool-floors\.tsv` |/d' "$repo_root/README.md"
+  sed_in_place '/^| `config\/tool-floors\.tsv` |/d' "$repo_root/README.md"
 
 # The hook count left behind when the third hook was added.
 claim_negative hooks docs/workflows/theming.md \
   'says all 2 existing hooks, but platforms/ ships 3: fedora, fedora-wsl, macos' \
-  sed -i 's/as all three existing hooks/as all two existing hooks/' \
+  sed_in_place 's/as all three existing hooks/as all two existing hooks/' \
   "$repo_root/docs/workflows/theming.md"
 
 # The Octo mappings, restored to a page whose lockfiles install no Octo.
 claim_negative octo docs/workflows/git.md \
   'documents <leader>gi, <leader>gp, which only octo.nvim provides, but no lazy-lock.json installs it' \
-  sed -i 's/^<leader>gB    open current file\/line on GitHub$/<leader>gp    GitHub pull requests\n<leader>gi    GitHub issues\n<leader>gB    open current file\/line on GitHub/' \
+  sed_in_place '/^<leader>gB    open current file\/line on GitHub$/i\
+<leader>gp    GitHub pull requests\
+<leader>gi    GitHub issues' \
   "$repo_root/docs/workflows/git.md"
 
 printf 'PASS: each counted-claim check fails on its own drift\n'

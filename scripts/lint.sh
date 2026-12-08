@@ -53,8 +53,12 @@ fi
 
 printf 'Checking Bash syntax in %d tracked files...\n' "${#shell_files[@]}"
 
+# The files are parsed by the interpreter selected above, not by whichever
+# `bash` PATH finds first: on a Mac that is Apple's 3.2, which misreads a
+# here-document inside `$( )` that 4.4 parses correctly and failed the lint run
+# on files with nothing wrong in them.
 for file in "${shell_files[@]}"; do
-  bash -n "$file"
+  "$BASH" -n "$file"
 done
 
 # The Zsh startup files and platform snippets are outside the set above, since

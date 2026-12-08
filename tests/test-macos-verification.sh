@@ -42,6 +42,19 @@ stub() {
   chmod +x "$mock_bin/$name"
 }
 
+# The mocked Homebrew bin holds a bash, as an installed Mac's does: the macOS
+# profile installs Homebrew's bash formula. Without it, every
+# `#!/usr/bin/env bash` stub below ran under whatever /usr/bin:/bin offers,
+# which on a Mac is Apple's 3.2, so the stubs that use Bash 4 failed there and
+# passed on Linux. It links to the suite's own interpreter, as
+# test_isolate_path does.
+ln -s -- "$BASH" "$mock_bin/bash"
+# And the coreutils gnubin activate_homebrew_path puts on PATH beside it, for
+# the GNU timeout macOS does not ship and the Neovim checks run under. Linux has
+# one in /usr/bin; a Mac otherwise borrowed the host's real Homebrew for it.
+mkdir -p "$root/opt/coreutils/libexec/gnubin"
+ln -s -- "$(type -P timeout)" "$root/opt/coreutils/libexec/gnubin/timeout"
+
 # --- Apple Silicon platform --------------------------------------------------
 
 # `list --cask` answers, rather than exiting non-zero the way this stub used to
@@ -1187,7 +1200,7 @@ verifier_flags=(--defaults)
 # checked_defaults <output>: the domain|key pairs the run actually read back.
 checked_defaults() {
   sed $'s/\033\\[[0-9;]*m//g' <<<"$1" |
-    sed -n 's/^[^ ]* \(NSGlobalDomain\|com\.apple\.[a-z]*\) \([A-Za-z-]*\) \(=\|expected\) .*/\1|\2/p' |
+    sed -En 's/^[^ ]* (NSGlobalDomain|com\.apple\.[a-z]*) ([A-Za-z-]*) (=|expected) .*/\1|\2/p' |
     sort -u
 }
 
