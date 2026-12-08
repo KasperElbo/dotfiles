@@ -62,7 +62,10 @@ fetch_create_private_file() {
   local path="$1"
 
   : >"$path" || return 1
-  chmod 600 -- "$path"
+  # BSD chmod (stock macOS) reads `--` as a file name, so guard a leading dash
+  # with ./ instead of relying on an option terminator.
+  [[ "$path" != -* ]] || path="./$path"
+  chmod 600 "$path"
 }
 
 # fetch_to_file <url> <destination> [label]
