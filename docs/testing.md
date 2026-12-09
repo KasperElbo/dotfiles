@@ -1254,6 +1254,11 @@ shapes a pattern can recognise; it holds each checklist to its own item shape.
 `tests/test-acceptance-records.sh` starts from a fixture record that passes and
 breaks it one rule at a time, including an unfilled copy of the real template
 and a shallow clone that cannot answer the ancestry question and must say so.
+`scripts/new-acceptance-record.py` starts a record with the fields a shell can
+read; `tests/test-new-acceptance-record.sh` runs it against fake macOS and
+Linux machines whose probes also print a serial number and a hardware UUID,
+and proves neither reaches the record and that the record it prints fails the
+gate until a person gives every item an outcome.
 
 ## Failure-propagation controls
 
