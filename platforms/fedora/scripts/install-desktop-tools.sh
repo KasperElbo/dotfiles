@@ -21,13 +21,19 @@ baseline_packages=(
 )
 
 # The profile's deliberate additions: one image editor, one PDF page tool,
-# a scanning front end, and the xdg-utils commands used to set MIME defaults.
+# a scanning front end, Chromium for the Outlook Web App window, the xdg-utils
+# commands used to set MIME defaults, and the desktop-file-utils commands that
+# index and check the profile's own desktop entry.
 added_packages=(
   gimp
   pdfarranger
   skanpage
+  chromium
   xdg-utils
+  desktop-file-utils
 )
+
+web_mail_entry="outlook-owa.desktop"
 
 # mimetype:desktop-file pairs. Only ever claimed if unset or already ours;
 # see set_default_mime_type below.
@@ -62,9 +68,10 @@ usage() {
 Usage: ./platforms/fedora/scripts/install-desktop-tools.sh [options]
 
 Install the optional day-to-day desktop application profile: a general-purpose
-image editor, a PDF page-manipulation tool, a reliable media player, and a
-scanning front end, alongside the Fedora KDE baseline's existing image viewer,
-PDF viewer, and archive manager (reused, not duplicated).
+image editor, a PDF page-manipulation tool, a reliable media player, a
+scanning front end, and the Outlook Web App in a standalone Chromium window,
+alongside the Fedora KDE baseline's existing image viewer, PDF viewer, and
+archive manager (reused, not duplicated).
 
 By default, an existing default application for one of this profile's
 mimetypes (yours or another program's) is left alone on every run.
@@ -156,6 +163,7 @@ PDF:       Okular (viewer/annotation, reused from the KDE baseline) + pdfarrange
 Archives:  Ark (reused from the KDE baseline), integrated with Dolphin
 Media:     mpv, backed by RPM Fusion's full ffmpeg for reliable playback
 Scanning:  Skanpage
+Web mail:  Outlook Web App in a standalone Chromium window ($web_mail_entry)
 
 Fedora KDE baseline packages reused if already installed: ${baseline_packages[*]}
 Force-override existing default applications: $force_defaults
@@ -182,8 +190,9 @@ Steps:
   1. Install any missing Fedora KDE baseline apps (${baseline_packages[*]}).
   2. Install the profile's additions: ${added_packages[*]}.
   3. Enable RPM Fusion and install mpv, backed by its full ffmpeg.
-  4. $default_step
-  5. Record the profile in \$XDG_CONFIG_HOME/dotfiles/desktop-tools.conf.
+  4. Install the Outlook Web desktop entry into \$XDG_DATA_HOME/applications.
+  5. $default_step
+  6. Record the profile in \$XDG_CONFIG_HOME/dotfiles/desktop-tools.conf.
 
 No changes were made.
 
@@ -211,6 +220,13 @@ ensure_rpm_fusion_repositories
 info "Installing mpv"
 sudo dnf install -y mpv
 
+applications_dir="$XDG_DATA_HOME/applications"
+info "Installing the Outlook Web desktop entry"
+ensure_dir "$applications_dir"
+install -m 644 "$DOTFILES_ROOT/platforms/fedora/assets/$web_mail_entry" \
+  "$applications_dir/$web_mail_entry"
+update-desktop-database "$applications_dir"
+
 if [[ "$force_defaults" == "true" ]]; then
   info "Setting default applications for images, PDFs, archives and media (overriding existing choices)"
 else
@@ -231,6 +247,7 @@ ensure_dir "$(dirname "$state_file")"
   printf 'archive_manager=ark\n'
   printf 'media_player=mpv\n'
   printf 'scanner=skanpage\n'
+  printf 'web_mail=outlook-owa\n'
   printf 'force_defaults=%s\n' "$force_defaults"
 } | profile_state_write_content "$state_file" desktop-tools
 

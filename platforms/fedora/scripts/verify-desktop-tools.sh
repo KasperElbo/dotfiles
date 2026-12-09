@@ -38,9 +38,25 @@ mime_defaults=(
 
 section "Desktop-tools commands"
 
-for command_name in ark gwenview okular gimp pdfarranger mpv skanpage xdg-mime; do
+for command_name in ark gwenview okular gimp pdfarranger mpv skanpage \
+  chromium-browser outlook-web xdg-mime desktop-file-validate; do
   check_command "$command_name"
 done
+
+section "Outlook Web desktop entry"
+
+web_mail_asset="$DOTFILES_ROOT/platforms/fedora/assets/outlook-owa.desktop"
+web_mail_entry="$XDG_DATA_HOME/applications/outlook-owa.desktop"
+
+if [[ ! -f "$web_mail_entry" ]]; then
+  fail "Outlook Web desktop entry missing: $web_mail_entry"
+elif ! desktop-file-validate "$web_mail_entry" >/dev/null 2>&1; then
+  fail "Outlook Web desktop entry fails desktop-file-validate: $web_mail_entry"
+elif [[ "$(<"$web_mail_entry")" != "$(<"$web_mail_asset")" ]]; then
+  warning "Outlook Web desktop entry differs from the tracked asset; rerun install-desktop-tools.sh"
+else
+  pass "Outlook Web desktop entry installed and valid"
+fi
 
 section "Default applications"
 

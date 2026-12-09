@@ -46,7 +46,7 @@ profile_state_allowed_keys() {
   # asserts; Fedora adds paste_backend and toggle for the Wayland route and
   # the compositor-owned key.
   dictation) printf '%s\n' application provider version artifact rpm sha256 bundle_id team_id path paste_backend toggle ;;
-  desktop-tools) printf '%s\n' image_viewer image_editor pdf_viewer pdf_tool archive_manager media_player scanner force_defaults ;;
+  desktop-tools) printf '%s\n' image_viewer image_editor pdf_viewer pdf_tool archive_manager media_player scanner web_mail force_defaults ;;
   hardening) printf '%s\n' selinux_mode faillock sudo_logfile auditd sysctl_ptrace_scope sysctl_kptr_restrict sysctl_dmesg_restrict ssh dnf_automatic ;;
   tailscale) printf '%s\n' repo service variant ;;
   vm-guest) printf '%s\n' hypervisor guest_agent desktop_agent display network shared_folders ;;

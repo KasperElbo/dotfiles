@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Outlook Web
+Comment=Outlook Web App in a standalone Chromium window
+Exec=outlook-web
+Icon=internet-mail
+Categories=Network;Email;
+StartupNotify=true

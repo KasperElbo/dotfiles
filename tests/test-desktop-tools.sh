@@ -21,6 +21,8 @@ for desktop_entry in \
   : >"$test_root/data/applications/$desktop_entry"
 done
 
+# The in-place edits below pass -i an attached suffix, the one spelling GNU and
+# BSD sed both read as a backup suffix rather than as the script.
 mime_store="$test_root/mimeapps.store"
 : >"$mime_store"
 
@@ -28,14 +30,14 @@ test_stub_init "$test_root"
 test_stub_install "$test_root" dnf
 test_stub_install "$test_root" sudo
 test_stub_allow "$test_root" dnf install -y ark gwenview okular
-test_stub_allow "$test_root" dnf install -y gimp pdfarranger skanpage xdg-utils
+test_stub_allow "$test_root" dnf install -y gimp pdfarranger skanpage chromium xdg-utils desktop-file-utils
 test_stub_allow "$test_root" dnf install -y distribution-gpg-keys
 test_stub_allow "$test_root" dnf install -y --setopt=localpkg_gpgcheck=1 \
   https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-90.noarch.rpm \
   https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-90.noarch.rpm
 test_stub_allow "$test_root" dnf install -y mpv
 test_stub_allow "$test_root" sudo dnf install -y ark gwenview okular
-test_stub_allow "$test_root" sudo dnf install -y gimp pdfarranger skanpage xdg-utils
+test_stub_allow "$test_root" sudo dnf install -y gimp pdfarranger skanpage chromium xdg-utils desktop-file-utils
 test_stub_allow "$test_root" sudo dnf install -y distribution-gpg-keys
 test_stub_allow "$test_root" sudo dnf install -y --setopt=localpkg_gpgcheck=1 \
   https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-90.noarch.rpm \
@@ -89,13 +91,18 @@ default)
   shift 2
   for mime in "$@"; do
     if grep -q "^$mime=" "$store" 2>/dev/null; then
-      sed -i "s#^$mime=.*#$mime=$desktop#" "$store"
+      sed -i.bak "s#^$mime=.*#$mime=$desktop#" "$store" && rm -f "$store.bak"
     else
       printf '%s=%s\n' "$mime" "$desktop" >>"$store"
     fi
   done
   ;;
 esac
+EOF
+
+cat >"$mock_bin/update-desktop-database" <<'EOF'
+#!/usr/bin/env bash
+printf 'update-desktop-database %s\n' "$*" >>"$COMMAND_LOG"
 EOF
 
 chmod +x "$mock_bin"/* "$test_root/handlers"/*
@@ -139,6 +146,8 @@ dry_run_output="$(RPM_PRESENT="" "${test_environment[@]}" \
 grep -Fq 'Currently missing and would be installed: ark gwenview okular' \
   <<<"$dry_run_output"
 grep -Fq 'Force-override existing default applications: false' <<<"$dry_run_output"
+grep -Fq 'Web mail:  Outlook Web App in a standalone Chromium window' \
+  <<<"$dry_run_output"
 grep -Fq 'No changes were made.' <<<"$dry_run_output"
 
 force_dry_run_output="$(RPM_PRESENT="" "${test_environment[@]}" \
@@ -155,15 +164,27 @@ if [[ -s "$mime_store" ]]; then
   printf 'Dry-run changed MIME associations.\n' >&2
   exit 1
 fi
+if [[ -e "$test_root/data/applications/outlook-owa.desktop" ]]; then
+  printf 'Dry-run installed the Outlook Web desktop entry.\n' >&2
+  exit 1
+fi
 
 # --- missing baseline apps are installed, never assumed present -----------
 
 RPM_PRESENT="" run_install
 grep -Fq 'sudo dnf install -y ark gwenview okular' "$command_log"
-grep -Fq 'sudo dnf install -y gimp pdfarranger skanpage xdg-utils' \
+grep -Fq 'sudo dnf install -y gimp pdfarranger skanpage chromium xdg-utils desktop-file-utils' \
   "$command_log"
 grep -Fq 'sudo dnf install -y mpv' "$command_log"
 printf 'PASS: missing Fedora KDE baseline apps are installed\n'
+
+# --- the Outlook Web desktop entry is the tracked asset, indexed -----------
+
+[[ "$(<"$test_root/data/applications/outlook-owa.desktop")" == \
+  "$(<"$repo_root/platforms/fedora/assets/outlook-owa.desktop")" ]]
+grep -Fqx "update-desktop-database $test_root/data/applications" "$command_log"
+grep -Fqx 'web_mail=outlook-owa' "$test_root/xdg/dotfiles/desktop-tools.conf"
+printf 'PASS: the Outlook Web desktop entry is installed from the tracked asset\n'
 
 # --- an already-present baseline is reused, not reinstalled ----------------
 
@@ -174,7 +195,7 @@ if grep -E '^sudo dnf install -y ark gwenview okular' "$command_log"; then
   printf 'Desktop-tools profile reinstalled an already-present KDE baseline app.\n' >&2
   exit 1
 fi
-grep -Fq 'sudo dnf install -y gimp pdfarranger skanpage xdg-utils' \
+grep -Fq 'sudo dnf install -y gimp pdfarranger skanpage chromium xdg-utils desktop-file-utils' \
   "$command_log"
 printf 'PASS: an existing Fedora KDE baseline is reused, not duplicated\n'
 
@@ -191,7 +212,8 @@ printf 'PASS: sensible default applications are set for each category\n'
 state_file="$test_root/xdg/dotfiles/desktop-tools.conf"
 first_state="$(sha256sum "$state_file")"
 
-sed -i 's#^image/jpeg=.*#image/jpeg=some-other-viewer.desktop#' "$mime_store"
+sed -i.bak 's#^image/jpeg=.*#image/jpeg=some-other-viewer.desktop#' "$mime_store"
+rm -f "$mime_store.bak"
 
 RPM_PRESENT="ark gwenview okular" run_install
 second_state="$(sha256sum "$state_file")"
@@ -241,9 +263,17 @@ printf 'PASS: the RPM Fusion keys are imported before the release packages\n'
 # stand in for a missing one.
 verify_bin="$test_root/verify-bin"
 mkdir -p "$verify_bin"
-for command_name in ark gwenview okular gimp pdfarranger mpv skanpage; do
+for command_name in ark gwenview okular gimp pdfarranger mpv skanpage \
+  chromium-browser outlook-web; do
   ln -s /usr/bin/true "$verify_bin/$command_name"
 done
+# desktop-file-validate stands in for the real checker: an entry is invalid
+# exactly when a test has marked it so.
+cat >"$verify_bin/desktop-file-validate" <<'EOF'
+#!/usr/bin/env bash
+! grep -Fq 'invalid' "$1"
+EOF
+chmod +x "$verify_bin/desktop-file-validate"
 for command_name in awk bash dirname env grep sed; do
   ln -s "$(command -v "$command_name")" "$verify_bin/$command_name"
 done
@@ -256,7 +286,8 @@ run_verifier
 assert_success
 assert_contains "$TEST_OUTPUT" 'Desktop-tools verification passed.'
 
-sed -i 's#^image/jpeg=.*#image/jpeg=some-other-viewer.desktop#' "$mime_store"
+sed -i.bak 's#^image/jpeg=.*#image/jpeg=some-other-viewer.desktop#' "$mime_store"
+rm -f "$mime_store.bak"
 run_verifier
 assert_success
 assert_contains "$TEST_OUTPUT" 'image/jpeg default is some-other-viewer.desktop'
@@ -270,5 +301,58 @@ assert_contains "$TEST_OUTPUT" 'gimp not found'
 assert_contains "$TEST_OUTPUT" 'Desktop-tools verification failed:'
 assert_contains "$TEST_OUTPUT" ' 1 failure(s), 1 warning(s)'
 printf 'PASS: the desktop-tools verifier counts failures and warnings through the shared library\n'
+
+ln -s /usr/bin/true "$verify_bin/gimp"
+web_mail_entry="$test_root/data/applications/outlook-owa.desktop"
+run_verifier
+assert_success
+assert_contains "$TEST_OUTPUT" 'Outlook Web desktop entry installed and valid'
+
+printf 'Name=Outlook (example tenant)\n' >>"$web_mail_entry"
+run_verifier
+assert_success
+assert_contains "$TEST_OUTPUT" 'Outlook Web desktop entry differs from the tracked asset'
+
+printf 'invalid\n' >>"$web_mail_entry"
+run_verifier
+assert_failure
+assert_contains "$TEST_OUTPUT" 'Outlook Web desktop entry fails desktop-file-validate'
+
+rm -f "$web_mail_entry"
+run_verifier
+assert_failure
+assert_contains "$TEST_OUTPUT" "Outlook Web desktop entry missing: $web_mail_entry"
+printf 'PASS: the verifier requires a valid Outlook Web desktop entry\n'
+
+# --- the launcher surfaces a missing Chromium instead of doing nothing ------
+
+launcher_bin="$test_root/launcher-bin"
+mkdir -p "$launcher_bin"
+ln -s "$(command -v bash)" "$launcher_bin/bash"
+ln -s "$(command -v env)" "$launcher_bin/env"
+cat >"$launcher_bin/notify-send" <<'EOF'
+#!/usr/bin/env bash
+printf 'notify-send %s\n' "$*" >>"$COMMAND_LOG"
+EOF
+chmod +x "$launcher_bin/notify-send"
+: >"$command_log"
+
+run_capture env "PATH=$launcher_bin" "COMMAND_LOG=$command_log" \
+  "$repo_root/bin/.local/bin/outlook-web"
+assert_failure
+assert_contains "$TEST_OUTPUT" 'chromium-browser not found'
+grep -Fq 'notify-send Outlook Web chromium-browser not found' "$command_log"
+
+cat >"$launcher_bin/chromium-browser" <<'EOF'
+#!/usr/bin/env bash
+printf 'chromium-browser %s\n' "$*" >>"$COMMAND_LOG"
+EOF
+chmod +x "$launcher_bin/chromium-browser"
+: >"$command_log"
+run_capture env "PATH=$launcher_bin" "COMMAND_LOG=$command_log" \
+  "$repo_root/bin/.local/bin/outlook-web"
+assert_success
+grep -Fqx 'chromium-browser --app=https://outlook.office.com/mail/' "$command_log"
+printf 'PASS: outlook-web opens the app window, or reports a missing Chromium\n'
 
 printf 'Desktop-tools package, MIME-association, and idempotency tests passed.\n'
