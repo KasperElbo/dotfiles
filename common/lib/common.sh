@@ -342,6 +342,45 @@ resolve_symlink_target() {
   canonical_path_spelling "$target"
 }
 
+# resolve_path_allowing_missing <path>: where path leads, with every symlink
+# on the way followed and the components that do not exist kept as written --
+# GNU `realpath -m`, which macOS's realpath lacks. A dangling link resolves to
+# the path it names, so a link into a directory that has since been removed
+# still says which directory that was. `..` after a component that does not
+# exist is taken lexically, as there is nothing to resolve. Fails only when a
+# chain of links loops; the bound is explicit rather than left to the kernel.
+resolve_path_allowing_missing() {
+  local path="$1"
+  local resolved=/ component candidate target hops=0
+  local -a unresolved link_components
+
+  [[ "$path" == /* ]] || path="$PWD/$path"
+  IFS=/ read -r -a unresolved <<<"$path"
+  while ((${#unresolved[@]} > 0)); do
+    component="${unresolved[0]}"
+    unresolved=("${unresolved[@]:1}")
+    case "$component" in
+    '' | .) continue ;;
+    ..)
+      resolved="$(dirname -- "$resolved")"
+      continue
+      ;;
+    esac
+    candidate="${resolved%/}/$component"
+    if [[ -L "$candidate" ]]; then
+      hops=$((hops + 1))
+      ((hops <= 64)) || return 1
+      target="$(readlink "$candidate")" || return 1
+      [[ "$target" != /* ]] || resolved=/
+      IFS=/ read -r -a link_components <<<"$target"
+      unresolved=("${link_components[@]}" "${unresolved[@]}")
+    else
+      resolved="$candidate"
+    fi
+  done
+  printf '%s\n' "$resolved"
+}
+
 # resolved_link_matches <link> <expected-path>: true when <link> is a symlink
 # pointing at <expected-path>, with both sides reduced to the same canonical
 # spelling first.

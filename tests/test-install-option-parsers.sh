@@ -432,7 +432,7 @@ assert_contains "$TEST_OUTPUT" \
 printf 'PASS: a flavour missing from the theme command usage fails\n'
 
 scratch_tree
-sed -i 's/\tlatte|frappe|macchiato|mocha\t/\tlatte|frappe|macchiato|mocha|espresso\t/' \
+test_sed_in_place 's/\tlatte|frappe|macchiato|mocha\t/\tlatte|frappe|macchiato|mocha|espresso\t/' \
   "$tree/config/install-options.tsv"
 run_capture python3 "$tree/scripts/validate-install-options.py"
 assert_failure
@@ -448,7 +448,7 @@ printf 'PASS: a fifth flavour names both usage strings it leaves behind\n'
 # (#509, V4-25). The manifest edit alone has to fail now, in both directions.
 for range in 30..100 40..90; do
   scratch_tree
-  sed -i "s/\t40\.\.100\t/\t$range\t/" "$tree/config/install-options.tsv"
+  test_sed_in_place "s/\t40\.\.100\t/\t$range\t/" "$tree/config/install-options.tsv"
   grep -q "	$range	" "$tree/config/install-options.tsv"
   run_capture python3 "$tree/scripts/validate-install-options.py"
   assert_failure
@@ -470,7 +470,7 @@ printf 'PASS: a consumer range that moves without the manifest fails\n'
 
 # A pattern is not a range: it is published as fact and nothing can read it.
 scratch_tree
-sed -i 's/\t40\.\.100\t/\t[4-9][0-9]|100\t/' "$tree/config/install-options.tsv"
+test_sed_in_place 's/\t40\.\.100\t/\t[4-9][0-9]|100\t/' "$tree/config/install-options.tsv"
 run_capture python3 "$tree/scripts/validate-install-options.py"
 assert_failure
 assert_contains "$TEST_OUTPUT" \

@@ -16,8 +16,9 @@
 # compared, because a package that exists at the wrong version is a repair
 # candidate and not a missing one.
 #
-# It is written for Apple's Bash 3.2 (no mapfile, no associative arrays), like
-# lib/verify.sh, because the macOS verifier may run under /bin/bash.
+# Like the rest of common/lib it assumes the repository's Bash 4.4+ runtime.
+# The macOS verifier no longer reaches it under Apple's /bin/bash: it selects a
+# supported Bash through common/lib/modern-bash.sh before loading anything.
 
 if [[ -z "${DOTFILES_COMMON_LOADED:-}" ]]; then
   # shellcheck source=common.sh

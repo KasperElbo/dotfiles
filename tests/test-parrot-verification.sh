@@ -367,6 +367,13 @@ mkdir -p "$parrot_mise_context"
 # directories appended to what the session inherited, and /snap/bin only on a
 # machine that has Snap, which is the decision that file makes. The fixture
 # models the hook because the verifier is no longer allowed to be the hook.
+# The suite's own Bash is `bash` on that fixed PATH, as test_isolate_path
+# arranges elsewhere: on a Mac /bin/bash is Apple's 3.2, which the
+# verifier's `declare -A` and `mapfile` do not survive. timeout, which the
+# headless Neovim check runs under, is the Homebrew coreutils one there, outside
+# /usr/bin and /bin.
+ln -sf -- "$BASH" "$mock_bin/bash"
+ln -sf -- "$(type -P timeout)" "$mock_bin/timeout"
 parrot_login_path="$mock_bin:/usr/bin:/bin:/usr/local/sbin:/usr/sbin:/sbin"
 [[ ! -d /snap/bin ]] || parrot_login_path="$parrot_login_path:/snap/bin"
 

@@ -889,7 +889,7 @@ write_wsl_proc() {
   printf '1 (init (wsl) x) %s %s 100 200\n' "${before_start[*]}" \
     "$((start_seconds * wsl_clock_ticks))" >"$proc_dir/1/stat"
 }
-wsl_conf_written="$(stat -c %Y -- "$test_root/bootstrap-wsl.conf")"
+wsl_conf_written="$(date -r "$test_root/bootstrap-wsl.conf" +%s)"
 restarted_proc="$test_root/proc-restarted"
 write_wsl_proc "$restarted_proc" "$((wsl_conf_written - 3600))" 3660
 pending_proc="$test_root/proc-pending"
@@ -955,16 +955,21 @@ assert_restart_pending "$test_root/windows-path-restart-pending.log"
 grep -Fq '2 unobserved check(s)' "$test_root/windows-path-restart-pending.log"
 
 # The same from this machine's real /proc, which is what reads it on WSL: this
-# test wrote wsl.conf long after PID 1 started.
-if ! "${bootstrap_environment[@]}" \
+# test wrote wsl.conf long after PID 1 started. A Mac has no /proc to read, so
+# there the case says so rather than fail on a file the host cannot have; the
+# Linux validation job always runs it.
+if [[ ! -r /proc/1/stat ]]; then
+  printf 'SKIP: the real-/proc restart case needs a Linux host (no /proc/1/stat here)\n'
+elif ! "${bootstrap_environment[@]}" \
   "MOCK_SYSTEM_PATH_PREFIX=$two_windows_entries" \
   "$repo_root/platforms/fedora-wsl/scripts/verify.sh" \
   >"$test_root/windows-path-restart-pending-real-proc.log" 2>&1; then
   printf 'Fedora WSL verification could not read the instance start from the real /proc:\n' >&2
   sed -n '1,160p' "$test_root/windows-path-restart-pending-real-proc.log" >&2
   exit 1
+else
+  assert_restart_pending "$test_root/windows-path-restart-pending-real-proc.log"
 fi
-assert_restart_pending "$test_root/windows-path-restart-pending-real-proc.log"
 
 # When /proc cannot say when the instance started, a restart cannot be told
 # from a policy WSL ignores, and the entries fail as they always did.

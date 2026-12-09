@@ -21,6 +21,16 @@ set -uo pipefail
 # workflow's directory is removed as soon as it finishes, including when it
 # fails part-way through.
 
+# Run directly on a Mac, `#!/usr/bin/env bash` finds Apple's Bash 3.2 whenever
+# Homebrew is not ahead of /bin on PATH, and install-lifecycle.sh's
+# install-selection.sh opens with a `declare -A` that 3.2 rejects at source
+# time. Choose the interpreter first, as platforms/macos/scripts/verify.sh
+# does; everything down to that guard stays inside the 3.2 dialect.
+script_path="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/${BASH_SOURCE[0]##*/}"
+# shellcheck source=../common/lib/modern-bash.sh
+. "$(dirname "${BASH_SOURCE[0]}")/../common/lib/modern-bash.sh"
+modern_bash_reexec scripts/test-dev-workflows.sh "$script_path" "$@" || exit 2
+
 # The library itself, not scripts/lib/common.sh: that wrapper is deprecated and
 # announces itself on stderr, into output the Fedora and macOS real-install jobs
 # capture and other suites assert on.

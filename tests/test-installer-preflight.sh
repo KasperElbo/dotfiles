@@ -101,6 +101,8 @@ test_stub_init "$test_root"
 test_stub_install "$test_root" dnf
 test_stub_install "$test_root" sudo
 test_stub_install "$test_root" systemctl
+# Fedora's preflight requires getent to exist; nothing here may run it.
+test_stub_install "$test_root" getent
 test_stub_allow "$test_root" sudo -n -v
 late_source="$(find "$repo_root/theme-assets" -type f | head -n 1)"
 late_relative="${late_source#"$repo_root/theme-assets/"}"

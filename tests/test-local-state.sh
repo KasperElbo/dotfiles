@@ -100,7 +100,7 @@ for identity in local drdk; do
   identity_path="$migration_home/.config/git/$identity"
   [[ -f "$identity_path" && ! -L "$identity_path" ]]
   files_identical "$migration_backup/$identity" "$identity_path"
-  [[ "$(stat -c '%a' "$identity_path")" == 600 ]]
+  [[ "$(test_file_mode "$identity_path")" == 600 ]]
 done
 
 printf 'PASS: legacy Stow-managed Git identities migrate to local files\n'

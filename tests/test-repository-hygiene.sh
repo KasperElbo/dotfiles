@@ -475,7 +475,7 @@ assert_success
 printf 'PASS: a pinned action with its tag comment, and a local action, are accepted\n'
 
 new_workflow_tree
-sed -i 's|actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1|actions/checkout@v7|' \
+test_sed_in_place 's|actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1|actions/checkout@v7|' \
   "$tree/.github/workflows/example.yml"
 run_capture python3 "$validator" --root "$tree"
 assert_failure
@@ -483,7 +483,7 @@ assert_contains "$TEST_OUTPUT" "actions/checkout is pinned to 'v7', which is a m
 printf 'PASS: an action pinned to a tag is rejected\n'
 
 new_workflow_tree
-sed -i 's| # v7.0.1$||' "$tree/.github/workflows/example.yml"
+test_sed_in_place 's| # v7.0.1$||' "$tree/.github/workflows/example.yml"
 run_capture python3 "$validator" --root "$tree"
 assert_failure
 assert_contains "$TEST_OUTPUT" 'pinned to a commit with no trailing comment naming the tag'
@@ -492,7 +492,7 @@ printf 'PASS: a bare SHA with no tag comment is rejected\n'
 # --- A whitespace check must compare a range -------------------------------
 
 new_workflow_tree
-sed -i 's|run: git diff --check .*|run: git diff --check|' \
+test_sed_in_place 's|run: git diff --check .*|run: git diff --check|' \
   "$tree/.github/workflows/example.yml"
 run_capture python3 "$validator" --root "$tree"
 assert_failure
@@ -510,7 +510,7 @@ printf 'PASS: a whitespace check with no range is rejected\n'
 for vacuous in '--cached' '--staged' '-- .' 'HEAD' 'HEAD..HEAD' 'HEAD HEAD' \
   '"$BEFORE_SHA...$BEFORE_SHA"' '..'; do
   new_workflow_tree
-  sed -i "s|run: git diff --check .*|run: git diff --check $vacuous|" \
+  test_sed_in_place "s|run: git diff --check .*|run: git diff --check $vacuous|" \
     "$tree/.github/workflows/example.yml"
   run_capture python3 "$validator" --root "$tree"
   assert_failure
@@ -524,7 +524,7 @@ printf 'PASS: an argument that compares nothing is rejected as no range\n'
 for spelling in 'git diff --exit-code --check' 'git --no-pager diff --check' \
   'git -C . diff --stat --check' 'git diff --check "$BEFORE_SHA..HEAD" \&\& git diff --check'; do
   new_workflow_tree
-  sed -i "s|run: git diff --check .*|run: $spelling|" \
+  test_sed_in_place "s|run: git diff --check .*|run: $spelling|" \
     "$tree/.github/workflows/example.yml"
   run_capture python3 "$validator" --root "$tree"
   assert_failure
@@ -536,7 +536,7 @@ printf 'PASS: the unranged command is caught however its options are ordered\n'
 # by a pathspec, so the rule does not push anyone back to the bare form.
 for ranged in '"$BEFORE_SHA..HEAD"' '"origin/$BASE_REF...HEAD" -- docs/' 'main HEAD'; do
   new_workflow_tree
-  sed -i "s|run: git diff --check .*|run: git diff --check $ranged|" \
+  test_sed_in_place "s|run: git diff --check .*|run: git diff --check $ranged|" \
     "$tree/.github/workflows/example.yml"
   run_capture python3 "$validator" --root "$tree"
   assert_success

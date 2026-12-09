@@ -429,9 +429,12 @@ output="$(probe "
 printf 'PASS: a supported Bash continues in place, creating no new process\n'
 
 # With nothing supported to move to, the caller gets the cause and the fix.
+# The Homebrew paths are emptied too, or a Mac running this suite would find
+# its own Homebrew Bash there.
 output="$(probe "
   BASH='$bash32_root/bin/bash'
   DOTFILES_MODERN_BASH='$bash32_root/bin/bash'
+  DOTFILES_HOMEBREW_BASH_CANDIDATES=''
   PATH='$bash32_root/bin'
   modern_bash_reexec theme '$argv_probe' mocha || echo refused
 ")"

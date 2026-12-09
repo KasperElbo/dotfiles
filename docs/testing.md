@@ -27,9 +27,10 @@ expect, matching `./scripts/test.sh`'s aggregate preflight list and the
 | ripgrep (`rg`) | any recent release | `./scripts/test.sh` preflight and search-based checks |
 | lazy.nvim | the revision [`nvim-lazyvim/.config/nvim/lazy-lock.json`](../nvim-lazyvim/.config/nvim/lazy-lock.json) pins | `./scripts/test.sh` preflight and the Neovim spec-resolution suite. A checkout, not a command — see below |
 
-`./scripts/test.sh` also preflights `awk`, `curl`, `find`, `getent`,
-`grep`, `mktemp`, `sed`, `sha256sum`, `timeout` and `unlink`, which are
-assumed already present on any supported development machine. The list is the
+`./scripts/test.sh` also preflights `awk`, `curl`, `find`, `grep`,
+`mktemp`, `sed`, `sha256sum`, `timeout` and `unlink`, which are assumed
+already present on any supported development machine; on macOS, `timeout`
+comes from the Homebrew `coreutils` the macOS profile installs. The list is the
 whole set the default suites reach for, not the memorable part of it: a command
 that is missing from the preflight does not go unnoticed, it surfaces halfway
 through the run as one suite's failure, naming the tool but not the policy.

@@ -235,10 +235,15 @@ run_selinux_config_contract() {
   cat >"$test_root/handlers/sudo" <<'EOF'
 #!/usr/bin/env bash
 # Called, not exec'd: `test` is a shell builtin, and the suite's isolated PATH
-# has no cmp, so both are answered in Bash.
+# has no cmp, so both are answered in Bash. The installer's `stat -c %a` is
+# GNU's spelling, which BSD stat rejects, so it is answered portably too.
 case "$1" in
 restorecon) exit 0 ;;
 cmp) [[ -f "$3" && -f "$4" && "$(cat -- "$3")" == "$(cat -- "$4")" ]] ;;
+stat)
+  [[ "$2 $3" == '-c %a' ]] || exit 96
+  stat -c %a -- "$4" 2>/dev/null || stat -f %Lp -- "$4"
+  ;;
 install) install -m "$3" "$8" "$9" ;;
 mv)
   if [[ "${SABOTAGE_SELINUX_WRITE:-false}" == true ]]; then
@@ -296,7 +301,7 @@ EOF
   assert_eq $'SELINUX=enforcing\nSELINUXTYPE=targeted' "$(cat "$config")" \
     '[selinux config] rewritten content'
   assert_eq "$original" "$(cat "$backup")" '[selinux config] backup content'
-  assert_eq 644 "$(stat -c '%a' "$config")" '[selinux config] preserved mode'
+  assert_eq 644 "$(test_file_mode "$config")" '[selinux config] preserved mode'
   assert_contains "$TEST_OUTPUT" "Persisted SELINUX=enforcing in $config (backup: $backup)"
 
   # Later runs may also compare against the backup and stage further temp
@@ -403,7 +408,12 @@ mv)
   "$@" || exit
   [[ "${SABOTAGE_FAILLOCK_WRITE:-false}" != true ]] || printf 'deny = 50\n' >>"$5"
   ;;
-test | cat | cp | stat | rm) "$@" ;;
+stat)
+  # GNU's spelling, the only one the installer uses; BSD stat rejects it.
+  [[ "$2 $3" == '-c %a' ]] || exit 96
+  stat -c %a -- "$4" 2>/dev/null || stat -f %Lp -- "$4"
+  ;;
+test | cat | cp | rm) "$@" ;;
 *)
   printf 'faillock contract sudo rejected: %s\n' "$*" >&2
   exit 96
@@ -432,7 +442,7 @@ SUDO_EOF
     '[faillock config] first write'
   assert_eq $'# deny = 3\ndir = /var/lib/faillock' \
     "$(cat "$config.dotfiles-1700000000.bak")" '[faillock config] backup'
-  assert_eq 644 "$(stat -c '%a' "$config")" '[faillock config] preserved mode'
+  assert_eq 644 "$(test_file_mode "$config")" '[faillock config] preserved mode'
   assert_path_missing "$legacy"
 
   # 2. An unchanged rerun changes nothing and makes no second backup.
@@ -455,7 +465,7 @@ SUDO_EOF
   run_apply 1700000300
   assert_success
   assert_eq "$block" "$(cat "$config")" '[faillock config] created'
-  assert_eq 644 "$(stat -c '%a' "$config")" '[faillock config] created mode'
+  assert_eq 644 "$(test_file_mode "$config")" '[faillock config] created mode'
   assert_path_missing "$config.dotfiles-1700000300.bak"
 
   # 5. A write that did not produce the staged content is caught by the
@@ -770,7 +780,7 @@ case "$1" in
     value="$(printf '%s' "${line#*=}" | xargs)"
     [[ -n "$key" ]] || continue
     grep -q "^$key=" "$SYSCTL_KV" 2>/dev/null &&
-      sed -i "/^$key=/d" "$SYSCTL_KV"
+      test_sed_in_place "/^$key=/d" "$SYSCTL_KV"
     printf '%s=%s\n' "$key" "$value" >>"$SYSCTL_KV"
   done <"$2"
   ;;
@@ -1108,7 +1118,13 @@ cmp)
   right="$(rewrite "$3")"
   [[ -f "$left" && -f "$right" && "$(cat -- "$left")" == "$(cat -- "$right")" ]]
   ;;
-test | rm | grep | sed | cat | stat | cp | mv)
+stat)
+  # GNU's spelling, the only one the installer uses; BSD stat rejects it.
+  [[ "$1 $2" == '-c %a' && $# -eq 3 ]] || exit 96
+  target="$(rewrite "$3")"
+  stat -c %a -- "$target" 2>/dev/null || stat -f %Lp -- "$target"
+  ;;
+test | rm | grep | sed | cat | cp | mv)
   args=()
   for a in "$@"; do args+=("$(rewrite "$a")"); done
   "$cmd" "${args[@]}"
@@ -1130,7 +1146,10 @@ install)
       ;;
     esac
   done
-  install -D -m "$mode" "${positional[0]}" "$(rewrite "${positional[1]}")"
+  # mkdir -p and install, not install -D: BSD install has no -D.
+  target="$(rewrite "${positional[1]}")"
+  mkdir -p -- "${target%/*}"
+  install -m "$mode" "${positional[0]}" "$target"
   ;;
 restorecon) ;;
 setenforce)
@@ -1374,7 +1393,7 @@ SUDO_EOF
 
     # 2. Altered content: the file is still there, the policy is not.
     cp -p "$faillock_conf" "$backup"
-    sed -i 's/^unlock_time = 900$/unlock_time = 5/' "$faillock_conf"
+    test_sed_in_place 's/^unlock_time = 900$/unlock_time = 5/' "$faillock_conf"
     run_verify
     assert_failure
     assert_contains "$TEST_OUTPUT" \
@@ -1385,7 +1404,7 @@ SUDO_EOF
 
     # 3. Wrong file mode: a group/other-readable sudoers drop-in.
     local original_mode
-    original_mode="$(stat -c '%a' "$sudoers_dropin")"
+    original_mode="$(test_file_mode "$sudoers_dropin")"
     chmod 0644 "$sudoers_dropin"
     run_verify
     assert_failure
@@ -1394,7 +1413,7 @@ SUDO_EOF
     chmod "0$original_mode" "$sudoers_dropin"
 
     # 4. An owned service that was switched off after installation.
-    sed -i '/^auditd.service$/d' "$active_units"
+    test_sed_in_place '/^auditd.service$/d' "$active_units"
     run_verify
     assert_failure
     assert_contains "$TEST_OUTPUT" 'auditd.service is enabled but not active'
@@ -1404,7 +1423,7 @@ SUDO_EOF
     # 4b. A security service running now that will not come back after a
     #     reboot: firewalld started by hand but no longer enabled. An
     #     is-active check alone reported this as a pass.
-    sed -i '/^firewalld.service$/d' "$enabled_units"
+    test_sed_in_place '/^firewalld.service$/d' "$enabled_units"
     run_verify
     assert_failure
     assert_contains "$TEST_OUTPUT" \
@@ -1424,7 +1443,7 @@ SUDO_EOF
 
     # 6. An owned drop-in whose policy line was reverted.
     cp -p "$ssh_dropin" "$backup"
-    sed -i 's/^PermitRootLogin no$/PermitRootLogin yes/' "$ssh_dropin"
+    test_sed_in_place 's/^PermitRootLogin no$/PermitRootLogin yes/' "$ssh_dropin"
     run_verify
     assert_failure
     assert_contains "$TEST_OUTPUT" \
@@ -1438,8 +1457,9 @@ SUDO_EOF
     #     whether each expected line occurs somewhere in the file cannot see
     #     this; only comparing the whole file against what was written can.
     cp -p "$ssh_dropin" "$backup"
-    sed -i '0,/^PermitRootLogin no$/s//PermitRootLogin yes\nPermitRootLogin no/' \
-      "$ssh_dropin"
+    test_sed_in_place '/^PermitRootLogin no$/i\
+PermitRootLogin yes
+' "$ssh_dropin"
     run_verify
     assert_failure
     assert_contains "$TEST_OUTPUT" \
@@ -1474,7 +1494,9 @@ SUDO_EOF
     cp -p "$backup" "$sshd_config"
 
     # 6g. The shape that passed: one line above the Include.
-    sed -i '1i PermitRootLogin yes' "$sshd_config"
+    test_sed_in_place '1i\
+PermitRootLogin yes
+' "$sshd_config"
     run_verify
     assert_failure
     assert_contains "$TEST_OUTPUT" \
@@ -1548,8 +1570,16 @@ SUDO_EOF
     sudo_user="$(id -un)"
     cp -p "$sudoers" "$backup"
 
+    # local_dropin <content>: a 0440 sudoers.d/99-local holding that line.
+    # Written and then chmod'ed rather than `install -m 0440 /dev/stdin`,
+    # which BSD install refuses because stdin is not a regular file.
+    local_dropin() {
+      printf '%s\n' "$1" >"$sudoers_dir/99-local"
+      chmod 0440 "$sudoers_dir/99-local"
+    }
+
     # 6m. The obvious one: a later drop-in switches command logging off.
-    install -m 0440 /dev/stdin "$sudoers_dir/99-local" <<<'Defaults !logfile'
+    local_dropin 'Defaults !logfile'
     run_verify
     assert_failure
     assert_contains "$TEST_OUTPUT" \
@@ -1570,8 +1600,7 @@ SUDO_EOF
     # 6o. The negation scoped to this user and buried after another entry on
     #     the line: not a line of its own, not global, and still the last word
     #     for every command this user runs through sudo.
-    install -m 0440 /dev/stdin "$sudoers_dir/99-local" \
-      <<<"Defaults:$sudo_user env_reset, !logfile"
+    local_dropin "Defaults:$sudo_user env_reset, !logfile"
     run_verify
     assert_failure
     assert_contains "$TEST_OUTPUT" "sudo's effective policy has !logfile, but"
@@ -1579,8 +1608,7 @@ SUDO_EOF
 
     # 6p. Logging left on but moved: the expected path is a prefix of the new
     #     one, so a substring match on the listing takes it for the policy.
-    install -m 0440 /dev/stdin "$sudoers_dir/99-local" \
-      <<<'Defaults logfile="/var/log/sudo.log.off"'
+    local_dropin 'Defaults logfile="/var/log/sudo.log.off"'
     run_verify
     assert_failure
     assert_contains "$TEST_OUTPUT" \
@@ -1618,7 +1646,7 @@ SUDO_EOF
     # 6c. Every directive commented out. The file still contains the text of
     #     each policy line, and enforces none of them.
     cp -p "$faillock_conf" "$backup"
-    sed -i 's/^\([^#]\)/# \1/' "$faillock_conf"
+    test_sed_in_place 's/^\([^#]\)/# \1/' "$faillock_conf"
     run_verify
     assert_failure
     assert_contains "$TEST_OUTPUT" 'its dotfiles block changed'
@@ -1630,7 +1658,7 @@ SUDO_EOF
     #     and a half hours. Both expected lines are still substrings of the
     #     file, which is the shape mutation 2 above does not cover.
     cp -p "$faillock_conf" "$backup"
-    sed -i 's/^deny = 5$/deny = 50/;s/^unlock_time = 900$/unlock_time = 9000/' \
+    test_sed_in_place 's/^deny = 5$/deny = 50/;s/^unlock_time = 900$/unlock_time = 9000/' \
       "$faillock_conf"
     run_verify
     assert_failure
@@ -1662,7 +1690,9 @@ SUDO_EOF
 
     # 6d4. Control: the same line above the block is replaced by it, so the
     #     policy is in effect and nothing fails.
-    sed -i '1i deny = 50' "$faillock_conf"
+    test_sed_in_place '1i\
+deny = 50
+' "$faillock_conf"
     run_verify
     assert_success
     assert_contains "$TEST_OUTPUT" 'pam_faillock reads deny = 5, unlock_time = 900'
@@ -1679,7 +1709,7 @@ SUDO_EOF
     # 6d6. The file untouched, and the PAM stack passing the key instead.
     local system_auth="$fake_root/etc/pam.d/system-auth"
     cp -p "$system_auth" "$test_root/state/system-auth-backup"
-    sed -i 's/pam_faillock.so preauth silent/& deny=50/' "$system_auth"
+    test_sed_in_place 's/pam_faillock.so preauth silent/& deny=50/' "$system_auth"
     run_verify
     assert_failure
     assert_contains "$TEST_OUTPUT" \
@@ -1691,7 +1721,7 @@ SUDO_EOF
     #     asserted nowhere, so deleting them was invisible.
     local audit_rules="$fake_root/etc/audit/rules.d/90-dotfiles-hardening.rules"
     cp -p "$audit_rules" "$backup"
-    sed -i '\#/etc/group#d;\#/etc/sudoers.d/#d' "$audit_rules"
+    test_sed_in_place '\#/etc/group#d;\#/etc/sudoers.d/#d' "$audit_rules"
     run_verify
     assert_failure
     assert_contains "$TEST_OUTPUT" 'auditd watch rules no longer matches the policy'
@@ -1738,7 +1768,7 @@ SUDO_EOF
     cp -p "$backup" "$authselect_features"
 
     # 7. An owned timer that was disabled after installation.
-    sed -i '/^dnf5-automatic.timer$/d' "$enabled_units"
+    test_sed_in_place '/^dnf5-automatic.timer$/d' "$enabled_units"
     run_verify
     assert_failure
     assert_contains "$TEST_OUTPUT" 'dnf5-automatic.timer is not enabled'
@@ -1802,7 +1832,7 @@ SUDO_EOF
     # 8e. The container case the warning exists for: the record itself says
     #     SELinux was unavailable at installation, so nothing was lost.
     cp -p "$state_file" "$backup"
-    sed -i 's/^selinux_mode=enforcing$/selinux_mode=unavailable/' "$state_file"
+    test_sed_in_place 's/^selinux_mode=enforcing$/selinux_mode=unavailable/' "$state_file"
     run_verify SELINUX_FS_ROOT="$test_root/absent-selinux-fs"
     assert_success
     assert_contains "$TEST_OUTPUT" 'SELinux is not available on this kernel'

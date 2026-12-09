@@ -1,4 +1,14 @@
 #!/usr/bin/env bash
+
+# Run directly on a Mac, `#!/usr/bin/env bash` finds Apple's Bash 3.2 whenever
+# Homebrew is not ahead of /bin on PATH, and 3.2 has no negative array
+# subscripts. Choose the interpreter first, as scripts/test-dev-workflows.sh
+# does; everything down to that guard stays inside the 3.2 dialect.
+script_path="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/${BASH_SOURCE[0]##*/}"
+# shellcheck source=../common/lib/modern-bash.sh
+. "$(dirname "${BASH_SOURCE[0]}")/../common/lib/modern-bash.sh"
+modern_bash_reexec scripts/benchmark-shell-startup.sh "$script_path" "$@" || exit 2
+
 set -euo pipefail
 
 # Measure Zsh startup so optimization work targets a measured problem.
