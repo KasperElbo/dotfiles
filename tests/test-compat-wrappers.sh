@@ -215,7 +215,7 @@ printf 'PASS: a Zsh startup file a glob would classify needs its own row\n'
 # The subtle case: the .zprofile row rewritten as a sourced library with the
 # mode left at 644, so the mode check that caught the 755 spelling has nothing
 # to say. The role implies a lib directory, and .zprofile is not in one.
-sed -i 's|^stowed-config\t644\tzsh/.config/zsh/.zprofile\t|sourced-library\t644\tzsh/.config/zsh/.zprofile\t|' \
+test_sed_in_place 's|^stowed-config\t644\tzsh/.config/zsh/.zprofile\t|sourced-library\t644\tzsh/.config/zsh/.zprofile\t|' \
   "$roles_fixture"
 cmp -s "$roles_fixture" "$TEST_ROOT/roles.tsv" && _test_die 'the .zprofile row was not rewritten'
 run_roles
@@ -225,12 +225,12 @@ assert_contains "$TEST_OUTPUT" 'is not in a lib directory'
 printf 'PASS: a role that cannot describe where the file lives is refused\n'
 
 # A role outside the closed set, and a role given the other role's mode.
-sed -i 's|^stowed-config\t644\tzsh/.config/zsh/.zprofile\t|startup-file\t644\tzsh/.config/zsh/.zprofile\t|' \
+test_sed_in_place 's|^stowed-config\t644\tzsh/.config/zsh/.zprofile\t|startup-file\t644\tzsh/.config/zsh/.zprofile\t|' \
   "$roles_fixture"
 run_roles
 assert_failure
 assert_contains "$TEST_OUTPUT" "role 'startup-file' is not one of"
-sed -i 's|^stowed-config\t644\tzsh/.zshenv\t|stowed-config\t755\tzsh/.zshenv\t|' "$roles_fixture"
+test_sed_in_place 's|^stowed-config\t644\tzsh/.zshenv\t|stowed-config\t755\tzsh/.zshenv\t|' "$roles_fixture"
 chmod 755 "$tree/zsh/.zshenv"
 run_roles
 chmod 644 "$tree/zsh/.zshenv"

@@ -42,7 +42,9 @@ done
 mock_bin="$test_root/mock-bin"
 mkdir -p "$mock_bin"
 test_stub_init "$test_root"
-for command_name in dnf rpm sudo systemctl wslpath; do
+# getent is a stub nothing may run, not the host's: Fedora's preflight only
+# requires it to exist, and macOS has none to link.
+for command_name in dnf getent rpm sudo systemctl wslpath; do
   test_stub_install "$test_root" "$command_name"
 done
 test_stub_allow "$test_root" sudo -n -v
@@ -74,7 +76,7 @@ printf 'ID=fedora\n' >"$test_root/os-release"
 mkdir -p "$test_root/cgroup"
 : >"$test_root/cgroup/cgroup.controllers"
 printf '15000\n' >"$test_root/max-user-namespaces"
-test_isolate_path getent git
+test_isolate_path git
 PATH="$mock_bin:$TEST_STUB_ROOT/bin:$PATH"
 
 # run_installer <home> <platform> <argument>...: the platform installer from the
@@ -220,7 +222,7 @@ assert_success
 
 # Negative control: point apply_tailscale at another profile's script, as an
 # edit that forgets the note would. Both checks must name the step.
-sed -i 's|^apply_tailscale() { plan_command_run fedora_tailscale_command; }$|apply_tailscale() { "$DOTFILES_ROOT/platforms/fedora/scripts/install-containers.sh"; }|' \
+test_sed_in_place 's|^apply_tailscale() { plan_command_run fedora_tailscale_command; }$|apply_tailscale() { "$DOTFILES_ROOT/platforms/fedora/scripts/install-containers.sh"; }|' \
   "$tree/platforms/fedora/install.sh"
 grep -Fq 'install-containers.sh"; }' "$tree/platforms/fedora/install.sh" ||
   _test_die 'negative control could not rewrite apply_tailscale'

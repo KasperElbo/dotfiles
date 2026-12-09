@@ -257,7 +257,7 @@ for identity in local drdk; do
   [[ -s "$identity_path" ]]
   grep -Fq 'No Git identity was migrated into this file' "$identity_path"
   grep -Fq '[user]' "$identity_path" && exit 1
-  [[ "$(stat -c '%a' "$identity_path")" == 600 ]]
+  [[ "$(test_file_mode "$identity_path")" == 600 ]]
 done
 
 run_stow "$legacy_home"

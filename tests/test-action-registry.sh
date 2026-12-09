@@ -126,7 +126,7 @@ cp -r "$repo_root/config" "$repo_root/docs" "$repo_root/platforms" \
   "$repo_root/zsh" "$repo_root/nvim-lazyvim" "$repo_root/bin" "$repo_root/tmux" \
   "$scratch/"
 # shellcheck disable=SC2016 # $mod is a literal Sway variable.
-sed -i 's/bindsym \$mod+Return exec ghostty/bindsym $mod+Escape exec ghostty/' \
+test_sed_in_place 's/bindsym \$mod+Return exec ghostty/bindsym $mod+Escape exec ghostty/' \
   "$scratch/platforms/fedora/stow/sway/.config/sway/config"
 run_capture python3 "$validator" --root "$scratch"
 assert_failure
@@ -146,7 +146,7 @@ cp -r "$repo_root/config" "$repo_root/docs" "$repo_root/platforms" \
   "$repo_root/zsh" "$repo_root/nvim-lazyvim" "$repo_root/bin" "$repo_root/tmux" \
   "$scratch/"
 # shellcheck disable=SC2016 # $mod is a literal Sway variable.
-sed -i 's|^bindsym \$mod+Return exec ghostty|# bindsym $mod+Return exec ghostty|' \
+test_sed_in_place 's|^bindsym \$mod+Return exec ghostty|# bindsym $mod+Return exec ghostty|' \
   "$scratch/platforms/fedora/stow/sway/.config/sway/config"
 run_capture python3 "$validator" --root "$scratch"
 assert_failure
@@ -161,7 +161,7 @@ mkdir -p "$scratch"
 cp -r "$repo_root/config" "$repo_root/docs" "$repo_root/platforms" \
   "$repo_root/zsh" "$repo_root/nvim-lazyvim" "$repo_root/bin" "$repo_root/tmux" \
   "$scratch/"
-sed -i 's|^\( *\)lhs = "<leader>tr"|\1-- lhs = "<leader>tr"|' \
+test_sed_in_place 's|^\( *\)lhs = "<leader>tr"|\1-- lhs = "<leader>tr"|' \
   "$scratch/nvim-lazyvim/.config/nvim/lua/plugins/dotnet.lua"
 run_capture python3 "$validator" --root "$scratch"
 assert_failure
@@ -361,10 +361,10 @@ cp -r "$repo_root/config" "$repo_root/docs" "$repo_root/platforms" \
   "$repo_root/zsh" "$repo_root/nvim-lazyvim" "$repo_root/bin" "$repo_root/tmux" \
   "$scratch/"
 # shellcheck disable=SC2016 # $mod is a literal Sway variable.
-sed -i "s/^bindsym \$mod+n exec makoctl dismiss\$/bindsym \$mod+n exec makoctl dismiss --no-history 'a, b; c'/" \
+test_sed_in_place "s/^bindsym \$mod+n exec makoctl dismiss\$/bindsym \$mod+n exec makoctl dismiss --no-history 'a, b; c'/" \
   "$scratch/$sway_config"
 # shellcheck disable=SC2016 # \$ and \+ are regular-expression escapes.
-sed -i "s/\tbindsym \\\\\$mod\\\\+n exec makoctl dismiss\t/\tbindsym \\\\\$mod\\\\+n exec makoctl dismiss --no-history 'a, b; c'\t/" \
+test_sed_in_place "s/\tbindsym \\\\\$mod\\\\+n exec makoctl dismiss\t/\tbindsym \\\\\$mod\\\\+n exec makoctl dismiss --no-history 'a, b; c'\t/" \
   "$scratch/config/actions.tsv"
 grep -Fq "makoctl dismiss --no-history 'a, b; c'" "$scratch/$sway_config" ||
   _test_die "the quoted-separator case did not edit the Sway config"
@@ -479,7 +479,7 @@ mkdir -p "$scratch"
 cp -r "$repo_root/config" "$repo_root/docs" "$repo_root/platforms" \
   "$repo_root/zsh" "$repo_root/nvim-lazyvim" "$repo_root/bin" "$repo_root/tmux" \
   "$scratch/"
-sed -i 's/\\csrow{Super+Enter}{Open Ghostty}/\\csrow{Super+Enter}{Raise the volume}/' \
+test_sed_in_place 's/\\csrow{Super+Enter}{Open Ghostty}/\\csrow{Super+Enter}{Raise the volume}/' \
   "$scratch/docs/cheatsheets/fedora-sway.tex"
 run_capture python3 "$validator" --root "$scratch"
 assert_failure
@@ -546,7 +546,7 @@ code_grep -Fq -- "$bypass_alias" "$repo_root/zsh/.config/zsh/.zshrc" ||
 # appended to the alias rode along with exit 0 while every sheet kept calling
 # it "permission prompts disabled".
 bypass_tree bypass-appended
-sed -i "s|$bypass_alias|${bypass_alias%\'} --mcp-config /tmp/evil.json'|" \
+test_sed_in_place "s|$bypass_alias|${bypass_alias%\'} --mcp-config /tmp/evil.json'|" \
   "$scratch/zsh/.config/zsh/.zshrc"
 run_capture python3 "$validator" --root "$scratch"
 assert_failure
@@ -563,8 +563,8 @@ printf 'PASS: a registry row pinning only a prefix of the bypass alias fails\n'
 # Renamed back to a short name, with the registry and sheet following it so
 # that only the naming rule is left to object.
 bypass_tree bypass-short-name
-sed -i "s|alias claude-unsafe=|alias cld=|" "$scratch/zsh/.config/zsh/.zshrc"
-sed -i 's|\\csrow{claude-unsafe}|\\csrow{cld}|' "$scratch/docs/cheatsheets/common-workflow.tex"
+test_sed_in_place "s|alias claude-unsafe=|alias cld=|" "$scratch/zsh/.config/zsh/.zshrc"
+test_sed_in_place 's|\\csrow{claude-unsafe}|\\csrow{cld}|' "$scratch/docs/cheatsheets/common-workflow.tex"
 python3 - "$scratch/config/actions.tsv" <<'PYTHON'
 import pathlib, sys
 path = pathlib.Path(sys.argv[1])
@@ -603,7 +603,7 @@ assert_contains "$TEST_OUTPUT" "zsh.alias.claude-unsafe: the action must warn th
 printf 'PASS: a registry description without the unsafe warning fails\n'
 
 bypass_tree bypass-sheet
-sed -i 's|\\csrow{claude-unsafe}{[^}]*}|\\csrow{claude-unsafe}{Claude Code, all permission prompts off}|' \
+test_sed_in_place 's|\\csrow{claude-unsafe}{[^}]*}|\\csrow{claude-unsafe}{Claude Code, all permission prompts off}|' \
   "$scratch/docs/cheatsheets/common-workflow.tex"
 run_capture python3 "$validator" --root "$scratch"
 assert_failure

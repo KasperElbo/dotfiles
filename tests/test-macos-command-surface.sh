@@ -403,11 +403,11 @@ if grep -Fq 'Dotfiles doctor (read-only)' <<<"$output"; then
     "$output" >&2
   exit 1
 fi
-# What it says depends on the interpreter this file was started with. With a
-# supported Bash the installer reaches its platform validation and names the
-# platform. Started under Apple's Bash -- which is how the macOS job runs this
-# file -- scripts/install-main.sh refuses at its own boundary first, and that
-# refusal is the documented behaviour, not a failure of this case. The doctor
+# What it says depends on the interpreters this machine has. install.sh hands
+# the real installer a supported Bash when it finds one, and the installer then
+# reaches its platform validation and names the platform. On a Mac with only
+# Apple's Bash, scripts/install-main.sh refuses at its own boundary first, and
+# that refusal is the documented behaviour, not a failure of this case. The doctor
 # cases above are unaffected either way, because modern-bash.sh finds Homebrew
 # Bash by absolute path rather than through PATH.
 if ! grep -Fq 'Unsupported platform: doctor' <<<"$output" &&

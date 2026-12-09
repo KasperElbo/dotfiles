@@ -281,7 +281,7 @@ parrot_mason_root="$(mason_root)"
 mapfile -t expected_mason < <(mason_read_inventory "$expected_mason_file" | sort)
 mapfile -t actual_mason < <(
   if [[ -d "$parrot_mason_root/packages" ]]; then
-    find "$parrot_mason_root/packages" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort
+    find "$parrot_mason_root/packages" -mindepth 1 -maxdepth 1 -type d -exec basename {} \; | sort
   fi
 )
 if [[ "${actual_mason[*]}" == "${expected_mason[*]}" && ${#expected_mason[@]} -gt 0 ]]; then

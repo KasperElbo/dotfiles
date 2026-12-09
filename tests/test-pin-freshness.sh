@@ -418,7 +418,7 @@ assert_contains "$TEST_OUTPUT" '1 coherent, 0 without a pinned digest, 0 could n
 printf 'PASS: a digest that matches what its pinned address serves is coherent\n'
 
 # The obvious mutation: the digest replaced by another well-formed one.
-sed -i "s/^DOTFILES_HOMEBREW_INSTALLER_SHA256=.*/DOTFILES_HOMEBREW_INSTALLER_SHA256=\"$(printf '%064d' 0)\"/" \
+test_sed_in_place "s/^DOTFILES_HOMEBREW_INSTALLER_SHA256=.*/DOTFILES_HOMEBREW_INSTALLER_SHA256=\"$(printf '%064d' 0)\"/" \
   "$homebrew_pin"
 run_coherence "$coherence_manifest"
 assert_failure

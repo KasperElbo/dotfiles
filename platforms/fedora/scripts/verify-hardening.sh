@@ -286,13 +286,15 @@ check_sshd_effective_policy() {
 # backslash takes the next character literally, which is how sudo -l prints a
 # value holding its own separators (secure_path=/sbin\:/bin), and the quotes
 # it puts around a value holding whitespace are dropped. Lines are joined
-# first, because sudo wraps a long list at whitespace.
+# first, because sudo wraps a long list at whitespace. The empty value is an
+# optional group, not an empty alternative: POSIX leaves `(x|)` undefined, and
+# the BSD regex library macOS's Bash uses rejects it outright.
 sudo_defaults_entries() {
   local text char current="" quoted=false escaped=false i
 
   text="$(tr '\n' ' ')"
   sudo_defaults_flush() {
-    [[ "$current" =~ ^[[:space:]]*(!*)([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*(([+-]?=)[[:space:]]*(.*[^[:space:]]|))?[[:space:]]*$ ]] ||
+    [[ "$current" =~ ^[[:space:]]*(!*)([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*(([+-]?=)[[:space:]]*(.*[^[:space:]])?)?[[:space:]]*$ ]] ||
       return 0
     printf '%s%s%s%s\n' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" \
       "${BASH_REMATCH[4]}" "${BASH_REMATCH[5]}"

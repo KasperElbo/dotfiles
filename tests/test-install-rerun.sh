@@ -296,7 +296,7 @@ assert_contains "$TEST_OUTPUT" 'corrupt or uses an unsupported schema'
 printf 'PASS: corrupt lifecycle state fails\n'
 
 record_success fedora base,dotnet-debug,ocaml "$selection_b"
-sed -i 's/^selection_schema=1$/selection_schema=99/' "$state"
+test_sed_in_place 's/^selection_schema=1$/selection_schema=99/' "$state"
 run_capture "$repo_root/install.sh" --rerun
 assert_failure
 assert_contains "$TEST_OUTPUT" 'selection schema "99"'

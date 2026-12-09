@@ -155,7 +155,7 @@ assert_resolved macchiato default
 
 new_machine
 record_remembered fedora frappe
-sed -i 's/^selection_schema=1$/selection_schema=99/' \
+test_sed_in_place 's/^selection_schema=1$/selection_schema=99/' \
   "$machine/state/dotfiles/install.conf"
 dry_run fedora
 assert_resolved macchiato default

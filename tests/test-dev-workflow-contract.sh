@@ -161,11 +161,17 @@ check "the reduced Parrot profile rejects the capability explicitly" \
 # absent whatever this host happens to have installed. Workflows that would run
 # a real toolchain are deliberately not selected: the repository suite stays
 # offline.
+# The host's nvim is linked in on its own: the JSON case needs Neovim present
+# and LazyVim absent, and on a Mac Neovim lives in the Homebrew prefix, not in
+# a system directory.
 run_workflows_without_tools() {
-  local root="$1"
+  local root="$1" nvim_path
   shift
+  nvim_path="$(type -P nvim)" || return 1
+  mkdir -p "$root/host-bin"
+  ln -sf -- "$nvim_path" "$root/host-bin/nvim"
   env -i \
-    "PATH=/usr/local/bin:/usr/bin:/bin" \
+    "PATH=$root/host-bin:/usr/local/bin:/usr/bin:/bin" \
     "HOME=$root/home" \
     "XDG_CONFIG_HOME=$root/config" \
     "XDG_DATA_HOME=$root/data" \

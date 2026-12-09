@@ -670,10 +670,9 @@ check_mason_inventory() {
     fail "Mason package inventory could not be read: $inventory"
     return 1
   fi
-  # macOS's system Bash is 3.2 and has no mapfile, so this reads the inventory
-  # with a loop instead. mason_read_inventory does the comment and blank-line
-  # filtering and preserves the package order. Its output is captured rather
-  # than read through a process substitution so its status survives: the guards
+  # mason_read_inventory does the comment and blank-line filtering and
+  # preserves the package order. Its output is captured rather than read
+  # through a process substitution so its status survives: the guards
   # above cover every read failure that can be produced on demand, and this
   # covers the residual one, an I/O error part-way through a file that was a
   # readable regular file when it was tested. The empty-string guard below is
@@ -838,8 +837,6 @@ check_lazy_plugin_state() {
     return 1
   fi
 
-  # macOS's system Bash is 3.2 and has no mapfile, so this reads the captured
-  # output with a loop.
   while IFS=$'\t' read -r plugin expected; do
     [[ -n "$plugin" ]] || continue
     locked+=("$plugin")

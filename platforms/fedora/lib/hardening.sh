@@ -255,7 +255,9 @@ managed_root_file_mode() {
   local path="${HARDENING_ROOT:-}$1"
   local mode
 
-  mode="$(stat -c '%a' "$path" 2>/dev/null || true)"
+  # BSD stat's spelling as well, as verify_file_mode reads it, so a
+  # HARDENING_ROOT fixture reads the same on a Mac as on Fedora.
+  mode="$(stat -c '%a' "$path" 2>/dev/null || stat -f '%Lp' "$path" 2>/dev/null || true)"
   if [[ -z "$mode" ]]; then
     hardening_privileged_read_available || return 2
     mode="$(sudo -n stat -c '%a' "$path" 2>/dev/null || true)"

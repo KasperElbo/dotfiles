@@ -329,7 +329,7 @@ if ! env "${test_environment[@]}" \
   fail_with_context 'configure-interop.sh failed against a mode 0600 wsl.conf'
 fi
 
-observed_mode="$(stat -c '%a' -- "$test_root/wsl.conf")"
+observed_mode="$(test_file_mode "$test_root/wsl.conf")"
 [[ "$observed_mode" == "600" ]] ||
   fail_with_context "The existing mode was not preserved: expected 600, got $observed_mode"
 printf 'PASS: a restricted /etc/wsl.conf keeps its mode instead of being reset to 0644\n'

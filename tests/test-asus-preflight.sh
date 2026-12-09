@@ -20,6 +20,8 @@ test_stub_init "$test_root"
 test_stub_install "$test_root" dnf
 test_stub_install "$test_root" sudo
 test_stub_install "$test_root" systemctl
+# Fedora's preflight requires getent to exist; nothing here may run it.
+test_stub_install "$test_root" getent
 test_stub_allow "$test_root" sudo -n -v
 
 cat >"$mock_bin/rpm" <<'EOF'

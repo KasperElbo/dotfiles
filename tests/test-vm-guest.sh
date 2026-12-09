@@ -6,7 +6,7 @@ repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$repo_root/tests/lib/test.sh"
 
 test_install_cleanup_trap
-test_isolate_path curl getent git sha256sum
+test_isolate_path curl git sha256sum
 test_new_root
 test_root="$TEST_ROOT"
 
@@ -25,7 +25,9 @@ mkdir -p \
 test_stub_init "$test_root"
 # The disk preflight decides on a known figure, not on this machine's free space.
 test_stub_roomy_df "$mock_bin"
-for command_name in dnf sudo systemctl; do
+# getent is a stub nothing may run, not the host's: Fedora's preflight only
+# requires it to exist, and macOS has none to link.
+for command_name in dnf getent sudo systemctl; do
   test_stub_install "$test_root" "$command_name"
 done
 # The top-level installer checks cached sudo before it reaches VM detection.
