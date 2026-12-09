@@ -438,6 +438,13 @@ while IFS=$'\t' read -r capability platform _ cli_flag _ dependencies _ _ _ _ ve
         selection=("$dependency_flag" "${selection[@]}")
     done
   fi
+  # The email profile is the one capability that also needs one of its own
+  # clients: --email alone is a usage error (issue #565). It resolves with the
+  # first implemented macOS capability that depends on it.
+  if [[ "$capability" == email ]]; then
+    client_flag="$(awk -F '\t' '$2 == "macos" && $6 == "email" && $16 == "implemented" { print $4; exit }' "$manifest")"
+    selection+=("$client_flag")
+  fi
   "$repo_root/install.sh" --platform macos --dry-run "${selection[@]}" >/dev/null ||
     { printf 'macOS dry run rejected the implemented selection: %s\n' \
       "${selection[*]}" >&2; exit 1; }

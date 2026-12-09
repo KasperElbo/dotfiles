@@ -15,11 +15,19 @@ preflight_xdg_layout || die "Refusing to stow; nothing in $HOME was changed."
 require_command stow
 
 install_aerospace="false"
+install_aerc="false"
+install_thunderbird="false"
 
 while (($#)); do
   case "$1" in
   --aerospace)
     install_aerospace="true"
+    ;;
+  --aerc)
+    install_aerc="true"
+    ;;
+  --thunderbird)
+    install_thunderbird="true"
     ;;
   *)
     die "Unknown option: $1"
@@ -38,6 +46,15 @@ packages=(zsh-platform nvim-macos ghostty-macos theme-hooks theme-assets)
 
 if [[ "$install_aerospace" == "true" ]]; then
   packages+=(aerospace)
+fi
+
+# The email clients' configuration and theme hooks are shared with the other
+# platforms, so they sit at the top of the checkout like theme-assets.
+if [[ "$install_aerc" == "true" ]]; then
+  packages+=(aerc)
+fi
+if [[ "$install_thunderbird" == "true" ]]; then
+  packages+=(thunderbird)
 fi
 
 # Checked before common/stow.sh links anything, which checks its own packages

@@ -752,6 +752,13 @@ verify_optional_capability "Tailscale" fedora tailscale \
   "$DOTFILES_ROOT/platforms/fedora/scripts/verify-tailscale.sh"
 
 # ---------------------------------------------------------------------------
+# Optional email profile (aerc, Thunderbird)
+# ---------------------------------------------------------------------------
+
+verify_optional_capability "Email" fedora email \
+  "$DOTFILES_ROOT/common/verify-email.sh"
+
+# ---------------------------------------------------------------------------
 # Optional AI-assisted development profile
 # ---------------------------------------------------------------------------
 

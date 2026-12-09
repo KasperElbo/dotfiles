@@ -37,6 +37,7 @@ on:
       - common/install-tmux-theme.sh
       - platforms/fedora/scripts/install-kde-theme.sh
       - platforms/parrot-ctf/scripts/install-terminal.sh
+      - common/lib/email.sh
       - platforms/macos/lib/dictation.sh
       - platforms/fedora/lib/dictation.sh
       - tests/integration/macos-dotnet-debug.sh

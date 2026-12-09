@@ -877,6 +877,13 @@ if [[ "$tailscale_disposition" == verify || "$tailscale_disposition" == leftover
 fi
 
 # ---------------------------------------------------------------------------
+# Optional email profile (aerc, Thunderbird)
+# ---------------------------------------------------------------------------
+
+verify_optional_capability "Email" macos email \
+  "$DOTFILES_ROOT/common/verify-email.sh"
+
+# ---------------------------------------------------------------------------
 # Optional dictation profile
 #
 # Ghost Pepper is the one macOS application this repository installs itself,

@@ -25,6 +25,18 @@ for the shared Neovim/LazyVim configuration, and AeroSpace, which is stowed only
 when its `--aerospace` option is selected (the default), the way Fedora stows
 Sway only with `--sway`.
 
+The optional email profile (`--email` with `--aerc`, `--thunderbird` or both;
+[the email profile](../profiles/email.md)) has one portable half and one
+platform half. The `aerc` and `thunderbird` Stow packages at the repository
+root carry the client configuration and theme hooks and are stowed only for
+the selected clients. `platforms/<platform>/scripts/install-email.sh` installs
+the clients with the platform's package manager (Fedora WSL reuses Fedora's,
+with aerc only), then `common/install-email.sh` fetches their pinned Catppuccin
+themes and records `email.conf`; the plan's theme step then applies the
+flavour. On Fedora that step also links Thunderbird's system policy file, once,
+with sudo. Mail accounts are never part of an installation: they are added by
+hand in each client.
+
 Fedora-specific shell paths and theme behavior are injected through tracked
 platform files under `platforms/fedora/stow`; the portable Zsh and `theme`
 configurations contain no Fedora path or service assumptions. Machine-local
@@ -71,7 +83,7 @@ follows, and component scripts stay individually callable and safe to rerun.
 
 ### Fedora workstation
 
-`platforms/fedora/install.sh`, 24 steps:
+`platforms/fedora/install.sh`, 25 steps:
 
 | # | Step | Phase | When | What it does |
 |---|---|---|---|---|
@@ -94,15 +106,16 @@ follows, and component scripts stay individually callable and safe to rerun.
 | 17 | `tmux` | `apply` | always | Install the pinned Catppuccin tmux theme |
 | 18 | `ocaml` | `apply` | conditional | Create the opam-owned OCaml switch and Platform tools |
 | 19 | `ai` | `apply` | conditional | Install the optional AI-assisted development profile |
-| 20 | `kde` | `apply` | conditional | Install all four Catppuccin KDE themes |
-| 21 | `latex` | `apply` | conditional | Install LaTeX toolchain |
-| 22 | `theme` | `apply` | always | Apply Catppuccin `<theme>` |
-| 23 | `dev-workflows` | `verify` | conditional | Run the disposable development workflow smoke tests |
-| 24 | `verify` | `verify` | always | Verify installation |
+| 20 | `email` | `apply` | conditional | Install the optional email clients and their pinned Catppuccin themes |
+| 21 | `kde` | `apply` | conditional | Install all four Catppuccin KDE themes |
+| 22 | `latex` | `apply` | conditional | Install LaTeX toolchain |
+| 23 | `theme` | `apply` | always | Apply Catppuccin `<theme>` |
+| 24 | `dev-workflows` | `verify` | conditional | Run the disposable development workflow smoke tests |
+| 25 | `verify` | `verify` | always | Verify installation |
 
 ### Fedora on WSL
 
-`platforms/fedora-wsl/install.sh`, 14 steps:
+`platforms/fedora-wsl/install.sh`, 15 steps:
 
 | # | Step | Phase | When | What it does |
 |---|---|---|---|---|
@@ -118,12 +131,13 @@ follows, and component scripts stay individually callable and safe to rerun.
 | 10 | `containers` | `apply` | conditional | Install the optional rootless Podman profile |
 | 11 | `tmux` | `apply` | always | Install the pinned Catppuccin tmux theme |
 | 12 | `ai` | `apply` | conditional | Install the optional AI-assisted development profile |
-| 13 | `theme` | `apply` | always | Apply the selected theme |
-| 14 | `verify` | `verify` | always | Verify WSL detection, Linux command ownership, and runtime startup |
+| 13 | `email` | `apply` | conditional | Install aerc and its pinned Catppuccin stylesets |
+| 14 | `theme` | `apply` | always | Apply the selected theme |
+| 15 | `verify` | `verify` | always | Verify WSL detection, Linux command ownership, and runtime startup |
 
 ### Apple Silicon macOS
 
-`platforms/macos/install.sh`, 17 steps:
+`platforms/macos/install.sh`, 18 steps:
 
 | # | Step | Phase | When | What it does |
 |---|---|---|---|---|
@@ -141,9 +155,10 @@ follows, and component scripts stay individually callable and safe to rerun.
 | 12 | `ai` | `apply` | conditional | Install the optional AI-assisted development profile |
 | 13 | `defaults` | `apply` | conditional | Apply reversible Dock, Finder, screenshot, keyboard, and Mission Control defaults |
 | 14 | `dev-workflows` | `verify` | conditional | Run the disposable development workflow smoke tests |
-| 15 | `theme` | `apply` | always | Apply the selected theme |
-| 16 | `aerospace` | `apply` | conditional | Install and launch the AeroSpace tiling window manager |
-| 17 | `verify` | `verify` | always | Verify installation and native architecture |
+| 15 | `email` | `apply` | conditional | Install the optional email clients and their pinned Catppuccin themes |
+| 16 | `theme` | `apply` | always | Apply the selected theme |
+| 17 | `aerospace` | `apply` | conditional | Install and launch the AeroSpace tiling window manager |
+| 18 | `verify` | `verify` | always | Verify installation and native architecture |
 
 ### Parrot Security Edition CTF guest
 

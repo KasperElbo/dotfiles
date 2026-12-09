@@ -30,6 +30,9 @@ usage_persistent_options() {
   --gnhf/--no-gnhf   AI subcomponent: GNHF (default: inherit)
   --backpass/--no-backpass
                      AI subcomponent: backpass (default: inherit)
+  --email/--no-email Email profile: a mail client themed with the current
+                     flavour (default: false)
+  --aerc/--no-aerc   Email client: aerc (terminal) (default: inherit)
 EOF
 }
 
@@ -48,5 +51,7 @@ plan_persistent_options() {
     'AI subcomponent: Codex CLI:' "${ai_codex:-inherit}" \
     'AI subcomponent: FirstMate toolchain:' "${ai_firstmate:-inherit}" \
     'AI subcomponent: GNHF:' "${ai_gnhf:-inherit}" \
-    'AI subcomponent: backpass:' "${ai_backpass:-inherit}"
+    'AI subcomponent: backpass:' "${ai_backpass:-inherit}" \
+    'Email profile: a mail client themed with the current flavour:' "$install_email" \
+    'Email client: aerc (terminal):' "${email_aerc:-inherit}"
 }

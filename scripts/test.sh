@@ -160,6 +160,7 @@ default_tests=(
   tests/test-vm-guest.sh
   tests/test-hardening.sh
   tests/test-desktop-tools.sh
+  tests/test-email-profile.sh
   tests/test-dictation-fedora.sh
   tests/test-fedora-verification.sh
   tests/test-containers.sh

@@ -477,6 +477,36 @@ See [the dictation profile guide](../profiles/dictation.md#macos) for the
 decision record, the pin's maintenance cost, the shortcut constraints, where
 models and history live, and what verification proves.
 
+### Optional email clients
+
+```bash
+./install.sh --platform macos --email --aerc --thunderbird
+```
+
+aerc (Homebrew formula) and Thunderbird (Homebrew cask), either or both, in
+the machine's Catppuccin flavour, following every later `theme <flavour>`.
+`--email` needs at least one client flag and each client flag needs `--email`
+(exit 2 otherwise); a client flag left out keeps what the last install
+selected, and turning one off uninstalls nothing. The full rules are in
+[the email profile](../profiles/email.md).
+
+- **aerc** reads `~/.config/aerc` here too: the macOS shell's `aerc` function
+  sets `XDG_CONFIG_HOME` for aerc alone, since aerc otherwise reads
+  `~/Library/Preferences/aerc`. Its styleset is
+  `~/.config/dotfiles/aerc-styleset`, which `theme` rewrites; a running aerc
+  applies a switch on `:reload`.
+- **Thunderbird** is themed through a per-user enterprise policy in the
+  `org.mozilla.thunderbird` preferences, which `theme` rewrites to name the
+  flavour's pinned Catppuccin add-on. No root, and the app bundle stays as
+  signed. **Quit and reopen Thunderbird to apply a switch**: it reads policies
+  only at start.
+
+**Accounts are a manual step.** Add them in each client on first start; this
+repository never stores an account, address or credential.
+
+Rollback: `brew uninstall aerc`, `brew uninstall --cask thunderbird`, and
+`defaults delete org.mozilla.thunderbird` to drop the theme policy.
+
 ## Desktop wallpaper
 
 `theme <flavour>` sets the desktop wallpaper to the matching Catppuccin image,

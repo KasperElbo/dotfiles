@@ -23,6 +23,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../common/lib/capabilities.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/../../common/lib/install-lifecycle.sh"
 # shellcheck source=../../common/lib/theme-selection.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../common/lib/theme-selection.sh"
+# shellcheck source=../../common/lib/email.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../common/lib/email.sh"
 # shellcheck source=lib/fedora.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/fedora.sh"
 # The --help listing and the --dry-run lines of the persistent options,
@@ -42,6 +44,9 @@ containers_api_socket=false; install_tailscale=false; install_ai=false
 # additive -- keep whatever is already installed -- so it must stay
 # distinguishable from an explicit --no-<component> removal request.
 ai_codex=''; ai_firstmate=''; ai_gnhf=''; ai_backpass=''
+# Empty means the client flag was omitted; email_resolve_selection decides
+# what that keeps from the last install (common/lib/email.sh).
+install_email=false; email_aerc=''; email_thunderbird=''
 hardware_model=''; hardware_secure_boot=false; hardware_charge_limit=''
 interactive=true; dry_run=false
 
@@ -58,6 +63,10 @@ EOF
 
   AI subcomponents are additive: omitting one leaves it installed.
   --no-<component> is the only thing that removes one, and it confirms first.
+  Email clients need --email, and --email needs at least one client flag
+  (either of the two, or both). A client flag left out keeps what the last
+  install selected; turning a client or the profile off uninstalls nothing.
+  Mail accounts are added by hand in each client.
 
 Execution controls, for this run only:
   --dev-workflows    Run the disposable development workflow smoke tests
@@ -89,6 +98,9 @@ while (($#)); do
   --firstmate) ai_firstmate=true; shift ;; --no-firstmate) ai_firstmate=false; shift ;;
   --gnhf) ai_gnhf=true; shift ;; --no-gnhf) ai_gnhf=false; shift ;;
   --backpass) ai_backpass=true; shift ;; --no-backpass) ai_backpass=false; shift ;;
+  --email) install_email=true; shift ;; --no-email) install_email=false; shift ;;
+  --aerc) email_aerc=true; shift ;; --no-aerc) email_aerc=false; shift ;;
+  --thunderbird) email_thunderbird=true; shift ;; --no-thunderbird) email_thunderbird=false; shift ;;
   --hardware) [[ $# -ge 2 ]] || die '--hardware requires a value'; hardware_model="$2"; shift 2 ;;
   --secure-boot) hardware_secure_boot=true; shift ;;
   --charge-limit) [[ $# -ge 2 ]] || die '--charge-limit requires a value'; hardware_charge_limit="$2"; shift 2 ;;
@@ -116,6 +128,8 @@ case "$hardware_model" in '' | ga402xz | ga402rk) ;; *) die "Invalid hardware pr
 [[ -z "$ai_firstmate" || "$install_ai" == true ]] || die '--firstmate/--no-firstmate requires --ai'
 [[ -z "$ai_gnhf" || "$install_ai" == true ]] || die '--gnhf/--no-gnhf requires --ai'
 [[ -z "$ai_backpass" || "$install_ai" == true ]] || die '--backpass/--no-backpass requires --ai'
+email_resolve_selection fedora "$install_email" "$email_aerc" "$email_thunderbird"
+email_aerc="$EMAIL_AERC"; email_thunderbird="$EMAIL_THUNDERBIRD"
 [[ "$install_vm_host" != true || "$install_vm_guest" != true ]] || die '--vm-host and --vm-guest cannot be combined'
 [[ "$install_vm_guest" != true || -z "$hardware_model" ]] || die '--vm-guest and --hardware cannot be combined'
 if [[ -n "$hardware_charge_limit" ]]; then
@@ -164,6 +178,9 @@ install_selection_set codex "${ai_codex:-inherit}"
 install_selection_set firstmate "${ai_firstmate:-inherit}"
 install_selection_set gnhf "${ai_gnhf:-inherit}"
 install_selection_set backpass "${ai_backpass:-inherit}"
+install_selection_set email "$install_email"
+install_selection_set aerc "$email_aerc"
+install_selection_set thunderbird "$email_thunderbird"
 install_selection_set hardware "${hardware_model:--}"
 install_selection_set secure-boot "$hardware_secure_boot"
 install_selection_set charge-limit "${hardware_charge_limit:--}"
@@ -187,7 +204,7 @@ hardware_selected=false
 fedora_selected_capabilities() {
   local selection
   printf '%s\n' base dotnet-debug
-  for selection in "$bool_kde:kde" "$bool_latex:latex" "$install_ocaml:ocaml" "$install_sway:sway" "$install_vm_host:vm-host" "$install_vm_guest:vm-guest" "$hardware_selected:hardware" "$install_hardening:hardening" "$install_desktop_tools:desktop-tools" "$install_dictation:dictation" "$install_containers:containers" "$install_tailscale:tailscale" "$install_ai:ai" "$ai_codex:codex" "$ai_firstmate:firstmate" "$ai_gnhf:gnhf" "$ai_backpass:backpass"; do
+  for selection in "$bool_kde:kde" "$bool_latex:latex" "$install_ocaml:ocaml" "$install_sway:sway" "$install_vm_host:vm-host" "$install_vm_guest:vm-guest" "$hardware_selected:hardware" "$install_hardening:hardening" "$install_desktop_tools:desktop-tools" "$install_dictation:dictation" "$install_containers:containers" "$install_tailscale:tailscale" "$install_ai:ai" "$ai_codex:codex" "$ai_firstmate:firstmate" "$ai_gnhf:gnhf" "$ai_backpass:backpass" "$install_email:email" "$email_aerc:aerc" "$email_thunderbird:thunderbird"; do
     [[ "${selection%%:*}" != true ]] || printf '%s\n' "${selection#*:}"
   done
 }
@@ -215,7 +232,12 @@ fedora_dictation_command() { printf '%s\n' platforms/fedora/scripts/install-dict
 fedora_containers_command() { printf '%s\n' platforms/fedora/scripts/install-containers.sh; [[ "$containers_api_socket" != true ]] || printf '%s\n' --api-socket; }
 fedora_tailscale_command() { printf '%s\n' platforms/fedora/scripts/install-tailscale.sh; }
 fedora_local_command() { printf '%s\n' platforms/fedora/scripts/setup-local.sh "$theme"; [[ "$install_sway" != true ]] || { printf '%s\n' --sway; [[ -z "$hardware_model" ]] || printf '%s\n' --hardware "$hardware_model"; }; }
-fedora_stow_command() { printf '%s\n' platforms/fedora/scripts/stow.sh; [[ "$install_sway" != true ]] || printf '%s\n' --sway; }
+fedora_stow_command() {
+  printf '%s\n' platforms/fedora/scripts/stow.sh
+  [[ "$install_sway" != true ]] || printf '%s\n' --sway
+  [[ "$email_aerc" != true ]] || printf '%s\n' --aerc
+  [[ "$email_thunderbird" != true ]] || printf '%s\n' --thunderbird
+}
 fedora_mise_command() { printf '%s\n' common/install-mise.sh; }
 fedora_nvim_command() { printf '%s\n' common/install-neovim-tools.sh; }
 fedora_tmux_command() { printf '%s\n' common/install-tmux-theme.sh; }
@@ -226,6 +248,11 @@ fedora_ai_command() {
   case "$ai_firstmate" in true) printf '%s\n' --firstmate ;; false) printf '%s\n' --no-firstmate ;; esac
   case "$ai_gnhf" in true) printf '%s\n' --gnhf ;; false) printf '%s\n' --no-gnhf ;; esac
   case "$ai_backpass" in true) printf '%s\n' --backpass ;; false) printf '%s\n' --no-backpass ;; esac
+}
+fedora_email_command() {
+  printf '%s\n' platforms/fedora/scripts/install-email.sh
+  [[ "$email_aerc" != true ]] || printf '%s\n' --aerc
+  [[ "$email_thunderbird" != true ]] || printf '%s\n' --thunderbird
 }
 fedora_kde_command() { printf '%s\n' platforms/fedora/scripts/install-kde-theme.sh; }
 fedora_latex_command() { printf '%s\n' platforms/fedora/scripts/install-latex.sh; }
@@ -289,6 +316,7 @@ apply_nvim() { plan_command_run fedora_nvim_command; }
 apply_tmux() { plan_command_run fedora_tmux_command; }
 apply_ocaml() { plan_command_run fedora_ocaml_command; }
 apply_ai() { local args=(); [[ "$interactive" == true ]] || args+=(--non-interactive); plan_command_run fedora_ai_command "${args[@]}"; }
+apply_email() { plan_command_run fedora_email_command; }
 apply_kde() { plan_command_run fedora_kde_command; }
 apply_latex() { plan_command_run fedora_latex_command; }
 apply_theme() { theme_apply_stowed "$theme"; }
@@ -314,6 +342,7 @@ plan_add nvim 'Restore LazyVim and install the Mason inventory' apply : apply_nv
 plan_add tmux 'Install the pinned Catppuccin tmux theme' apply : apply_tmux "$(plan_command_note fedora_tmux_command)" 'common/install-tmux-theme.sh'
 [[ "$install_ocaml" != true ]] || plan_add ocaml 'Create the opam-owned OCaml switch and Platform tools' apply : apply_ocaml "OCaml ${OCAML_COMPILER_VERSION:-5.5.0}; $(plan_command_note fedora_ocaml_command)" 'common/install-ocaml.sh'
 [[ "$install_ai" != true ]] || plan_add ai 'Install the optional AI-assisted development profile' apply : apply_ai "$(plan_command_note fedora_ai_command)" 'common/install-ai.sh'
+[[ "$install_email" != true ]] || plan_add email 'Install the optional email clients and their pinned Catppuccin themes' apply : apply_email "$(plan_command_note fedora_email_command); mail accounts are added by hand in each client afterwards" 'platforms/fedora/scripts/install-email.sh'
 [[ "$install_kde" != enabled ]] || plan_add kde 'Install all four Catppuccin KDE themes' apply : apply_kde "$(plan_command_note fedora_kde_command)" 'platforms/fedora/scripts/install-kde-theme.sh'
 [[ "$install_latex" != enabled ]] || plan_add latex 'Install LaTeX toolchain' apply : apply_latex "$(plan_command_note fedora_latex_command)" 'platforms/fedora/scripts/install-latex.sh'
 plan_add theme "Apply Catppuccin $theme" apply : apply_theme "theme $theme" ''
@@ -369,4 +398,6 @@ if plan_execute; then :; else
 fi
 install_lifecycle_commit
 printf '\nInstallation completed successfully.\n'
+[[ "$install_email" != true ]] ||
+  printf 'Add your mail accounts by hand in each email client; see docs/platforms/fedora.md, "Optional email clients".\n'
 install_lifecycle_rerun_hint

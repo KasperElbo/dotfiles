@@ -314,7 +314,7 @@ The shell re-exec belongs to the Zsh wrapper, not to the command; see
 
 ## Complete action reference
 
-Every action this repository defines or deliberately puts in front of you: 242 entries, grouped by the platform they exist on.
+Every action this repository defines or deliberately puts in front of you: 243 entries, grouped by the platform they exist on.
 
 **Origin** is the distinction that matters when something behaves unexpectedly.
 `repository` means this repository binds it, and the `Source` column says where.
@@ -700,6 +700,12 @@ choice with a recorded reason, never an omission.
 |---|---|---|---|---|---|---|---|
 | `<localleader>lv` | VimTeX opens the built PDF with macOS's own open, which has no SyncTeX | key | repository | `latex` | WhichKey | no | `platforms/macos/stow/nvim-macos/.config/nvim/lua/plugins/macos.lua` |
 
+#### zsh
+
+| Binding | Action | Input | Origin | Profile | Discover via | Print | Source |
+|---|---|---|---|---|---|---|---|
+| `aerc` | Start aerc with its configuration read from ~/.config/aerc, as on Linux, instead of ~/Library/Preferences/aerc | command | repository | `aerc` | the tracked config | no | `platforms/macos/stow/zsh-platform/.config/zsh/platform.zsh` |
+
 ### Parrot Security Edition CTF guest
 
 #### command-shims
@@ -728,7 +734,7 @@ choice with a recorded reason, never an omission.
 
 ### Why an action is not on a printable sheet
 
-47 of the 242 registered actions are deliberately kept off every sheet:
+48 of the 243 registered actions are deliberately kept off every sheet:
 
 | Action | Reason |
 |---|---|
@@ -777,6 +783,7 @@ choice with a recorded reason, never an omission.
 | `waybar.network.click` | Discoverable by clicking the module it sits on; the sheet documents only the layout click, which has no other entry point |
 | `waybar.power-profile.status` | A status display, not an action: there is nothing to invoke |
 | `waybar.workspaces.scroll` | It records a suppressed default rather than an action: there is nothing to press |
+| `zsh.function.aerc-config-dir` | It is how the aerc command itself starts on macOS rather than a separate action; typing aerc is all there is to it |
 | `zsh.function.theme-reexec` | The same user-facing command as zsh.command.theme; the re-exec is an implementation layer, documented in the theming guide |
 | `zsh.option.auto-cd` | A shell option rather than an invocable action; every sheet's shell block lists the commands and keys this repository adds |
 

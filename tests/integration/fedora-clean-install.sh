@@ -296,6 +296,7 @@ run_as_negative_user() {
 # ci-selection: not-an-installation an injected invalid package aborts this run
 base_command='./install.sh --platform fedora --kde --sway --no-latex --non-interactive'
 install_command='./install.sh --platform fedora --kde --sway --no-latex \
+  --email --aerc --thunderbird \
   --ocaml --ai --codex --firstmate --gnhf --backpass --non-interactive'
 
 printf '\n==> Invalid package must fail through the real installer\n'
@@ -337,5 +338,7 @@ printf '\n==> Selected-state transition (theme macchiato -> mocha)\n'
 run_as_user "$install_command --theme mocha"
 run_as_user "grep -Fxq mocha \"\${XDG_CONFIG_HOME:-\$HOME/.config}/dotfiles/theme\""
 run_as_user './platforms/fedora/scripts/verify.sh'
+# The email clients followed the switch: both are checked against mocha.
+run_as_user './common/verify-email.sh'
 
 printf '\nFedora disposable real-install sequence passed.\n'

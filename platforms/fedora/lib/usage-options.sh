@@ -49,6 +49,11 @@ usage_persistent_options() {
   --secure-boot      Require Secure Boot for the selected hardware (default:
                      false)
   --charge-limit N   ASUS battery charge limit: 40-100
+  --email/--no-email Email profile: a mail client themed with the current
+                     flavour (default: false)
+  --aerc/--no-aerc   Email client: aerc (terminal) (default: inherit)
+  --thunderbird/--no-thunderbird
+                     Email client: Thunderbird (default: inherit)
 EOF
 }
 
@@ -79,5 +84,8 @@ plan_persistent_options() {
     'AI subcomponent: backpass:' "${ai_backpass:-inherit}" \
     'ASUS hardware model:' "${hardware_model:-disabled}" \
     'Require Secure Boot for the selected hardware:' "$hardware_secure_boot" \
-    'ASUS battery charge limit:' "${hardware_charge_limit:-unchanged}"
+    'ASUS battery charge limit:' "${hardware_charge_limit:-unchanged}" \
+    'Email profile: a mail client themed with the current flavour:' "$install_email" \
+    'Email client: aerc (terminal):' "${email_aerc:-inherit}" \
+    'Email client: Thunderbird:' "${email_thunderbird:-inherit}"
 }

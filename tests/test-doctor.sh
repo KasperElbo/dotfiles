@@ -106,6 +106,7 @@ write_state_fixture() {
     provider=upstream-rpm version=0.5.0 ;;
   desktop-tools) profile_state_write "$path" desktop-tools installed \
     image_viewer=gwenview image_editor=gimp pdf_viewer=okular pdf_tool=qpdf ;;
+  email) profile_state_write "$path" email installed clients=aerc,thunderbird ;;
   hardening) profile_state_write "$path" hardening installed \
     selinux_mode=enforcing faillock=enabled auditd=enabled ;;
   tailscale) profile_state_write "$path" tailscale installed variant=standalone-app ;;

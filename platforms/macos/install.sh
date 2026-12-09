@@ -19,6 +19,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../common/lib/capabilities.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/../../common/lib/install-lifecycle.sh"
 # shellcheck source=../../common/lib/theme-selection.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../common/lib/theme-selection.sh"
+# shellcheck source=../../common/lib/email.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../common/lib/email.sh"
 # shellcheck source=lib/macos.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/macos.sh"
 # shellcheck source=lib/dictation.sh
@@ -38,6 +40,9 @@ install_ai=false
 # additive -- keep whatever is already installed -- so it must stay
 # distinguishable from an explicit --no-<component> removal request.
 ai_codex=''; ai_firstmate=''; ai_gnhf=''; ai_backpass=''
+# Empty means the client flag was omitted; email_resolve_selection decides
+# what that keeps from the last install (common/lib/email.sh).
+install_email=false; email_aerc=''; email_thunderbird=''
 interactive=true; dry_run=false
 
 usage() {
@@ -53,6 +58,9 @@ while (($#)); do
   --tailscale) install_tailscale=true; shift ;; --no-tailscale) install_tailscale=false; shift ;;
   --dictation) install_dictation=true; shift ;; --no-dictation) install_dictation=false; shift ;;
   --aerospace) install_aerospace=true; shift ;; --no-aerospace) install_aerospace=false; shift ;;
+  --email) install_email=true; shift ;; --no-email) install_email=false; shift ;;
+  --aerc) email_aerc=true; shift ;; --no-aerc) email_aerc=false; shift ;;
+  --thunderbird) email_thunderbird=true; shift ;; --no-thunderbird) email_thunderbird=false; shift ;;
   --defaults) apply_defaults=true; shift ;; --no-defaults) apply_defaults=false; shift ;;
   --dev-workflows) run_dev_workflows=true; shift ;; --no-dev-workflows) run_dev_workflows=false; shift ;;
   --ai) install_ai=true; shift ;; --no-ai) install_ai=false; shift ;;
@@ -85,6 +93,8 @@ theme_source="$THEME_RESOLVED_SOURCE"
 [[ -z "$ai_firstmate" || "$install_ai" == true ]] || die '--firstmate/--no-firstmate requires --ai'
 [[ -z "$ai_gnhf" || "$install_ai" == true ]] || die '--gnhf/--no-gnhf requires --ai'
 [[ -z "$ai_backpass" || "$install_ai" == true ]] || die '--backpass/--no-backpass requires --ai'
+email_resolve_selection macos "$install_email" "$email_aerc" "$email_thunderbird"
+email_aerc="$EMAIL_AERC"; email_thunderbird="$EMAIL_THUNDERBIRD"
 
 # One unsupported optional component must reject exactly its own sub-flag, not
 # the whole AI profile. The capability manifest is the authority on what this
@@ -118,6 +128,7 @@ macos_selected_capabilities() {
   for selection in "$install_ocaml:ocaml" "$install_containers:containers" \
     "$install_tailscale:tailscale" "$install_dictation:dictation" \
     "$install_aerospace:aerospace" \
+    "$install_email:email" "$email_aerc:aerc" "$email_thunderbird:thunderbird" \
     "$install_ai:ai" "$ai_codex:codex" \
     "$ai_firstmate:firstmate" "$ai_gnhf:gnhf" "$ai_backpass:backpass"; do
     [[ "${selection%%:*}" != true ]] || printf '%s\n' "${selection#*:}"
@@ -150,6 +161,9 @@ install_selection_set containers "$install_containers"
 install_selection_set tailscale "$install_tailscale"
 install_selection_set dictation "$install_dictation"
 install_selection_set aerospace "$install_aerospace"
+install_selection_set email "$install_email"
+install_selection_set aerc "$email_aerc"
+install_selection_set thunderbird "$email_thunderbird"
 install_selection_set defaults "$apply_defaults"
 install_selection_set ai "$install_ai"
 # Tristates: an omitted AI sub-flag is remembered as "inherit", so a rerun
@@ -213,7 +227,12 @@ apply_containers() { "$DOTFILES_ROOT/platforms/macos/scripts/install-containers.
 apply_tailscale() { "$DOTFILES_ROOT/platforms/macos/scripts/install-tailscale.sh"; }
 apply_dictation() { "$DOTFILES_ROOT/platforms/macos/scripts/install-dictation.sh"; }
 apply_local() { "$DOTFILES_ROOT/common/setup-local.sh" macos "$theme"; }
-macos_stow_command() { printf '%s\n' platforms/macos/scripts/stow.sh; [[ "$install_aerospace" != true ]] || printf '%s\n' --aerospace; }
+macos_stow_command() {
+  printf '%s\n' platforms/macos/scripts/stow.sh
+  [[ "$install_aerospace" != true ]] || printf '%s\n' --aerospace
+  [[ "$email_aerc" != true ]] || printf '%s\n' --aerc
+  [[ "$email_thunderbird" != true ]] || printf '%s\n' --thunderbird
+}
 apply_stow() { plan_command_run macos_stow_command; }
 apply_mise() { "$DOTFILES_ROOT/common/install-mise.sh"; }
 apply_nvim() { "$DOTFILES_ROOT/common/install-neovim-tools.sh"; }
@@ -228,6 +247,12 @@ apply_ai() {
 apply_macos_defaults() { "$DOTFILES_ROOT/platforms/macos/scripts/apply-defaults.sh"; }
 apply_dev_workflows() { local args=(--all); [[ "$install_ocaml" != true ]] || args+=(--ocaml); "$DOTFILES_ROOT/scripts/test-dev-workflows.sh" "${args[@]}"; }
 apply_theme() { theme_apply_stowed "$theme"; }
+macos_email_command() {
+  printf '%s\n' platforms/macos/scripts/install-email.sh
+  [[ "$email_aerc" != true ]] || printf '%s\n' --aerc
+  [[ "$email_thunderbird" != true ]] || printf '%s\n' --thunderbird
+}
+apply_email() { plan_command_run macos_email_command; }
 apply_aerospace() { "$DOTFILES_ROOT/platforms/macos/scripts/install-aerospace.sh"; }
 verify_macos() {
   macos_run_verifier "$apply_defaults" "$install_containers" "$install_tailscale" \
@@ -258,6 +283,7 @@ if [[ "$run_dev_workflows" == true ]]; then
   dev_workflows_note='scripts/test-dev-workflows.sh --all'; [[ "$install_ocaml" != true ]] || dev_workflows_note+=' --ocaml'
   plan_add dev-workflows 'Run the disposable development workflow smoke tests' verify : apply_dev_workflows "$dev_workflows_note" 'scripts/test-dev-workflows.sh'
 fi
+[[ "$install_email" != true ]] || plan_add email 'Install the optional email clients and their pinned Catppuccin themes' apply : apply_email "$(plan_command_note macos_email_command); mail accounts are added by hand in each client afterwards" 'platforms/macos/scripts/install-email.sh'
 plan_add theme 'Apply the selected theme' apply : apply_theme "theme $theme" ''
 [[ "$install_aerospace" != true ]] || plan_add aerospace 'Install and launch the AeroSpace tiling window manager' apply : apply_aerospace 'macOS may request Accessibility access.' 'platforms/macos/scripts/install-aerospace.sh'
 plan_add verify 'Verify installation and native architecture' verify : verify_macos 'platforms/macos/scripts/verify.sh' 'platforms/macos/scripts/verify.sh'
@@ -311,4 +337,6 @@ Gatekeeper enabled, and configure Git/SSH.
 EOF
 [[ "$install_aerospace" != true ]] ||
   printf 'Grant AeroSpace Accessibility access in System Settings -> Privacy & Security.\n'
+[[ "$install_email" != true ]] ||
+  printf 'Add your mail accounts by hand in each email client; see docs/platforms/macos.md, "Optional email clients".\n'
 install_lifecycle_rerun_hint

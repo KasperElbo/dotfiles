@@ -19,3 +19,9 @@ docs/cheatsheets/*.log
 docs/cheatsheets/*.fls
 docs/cheatsheets/*.fdb_latexmk
 docs/cheatsheets/*.synctex.gz
+
+# Mail accounts are configured by hand on each machine and never tracked
+# (issue #565). Stow links aerc.conf file by file, so aerc's wizard writes
+# accounts.conf into ~/.config/aerc itself; should that directory ever be a
+# link into this checkout, this keeps the credentials out of Git all the same.
+/aerc/.config/aerc/accounts.conf

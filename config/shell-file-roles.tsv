@@ -37,6 +37,8 @@ stowed-config	644	zsh/.zshenv	Sourced by every Zsh
 stowed-config	644	zsh/.config/zsh/*	Another file in the Zsh configuration directory, run only by what sources it; a Zsh startup file here needs an exact row
 stowed-config	644	platforms/*/stow/zsh-platform/.config/zsh/*.zsh	Sourced by one platform's Zsh
 stowed-config	644	platforms/*/stow/theme-hooks/.config/dotfiles/theme-hooks.d/*.sh	Sourced by the theme command; docs/workflows/theming.md states the hook contract
+stowed-config	644	aerc/.config/dotfiles/theme-hooks.d/aerc.sh	aerc's theme hook (email profile), sourced by the theme command like a platform hook; docs/workflows/theming.md states the contract
+stowed-config	644	thunderbird/.config/dotfiles/theme-hooks.d/thunderbird.sh	Thunderbird's theme hook (email profile), sourced by the theme command like a platform hook; docs/workflows/theming.md states the contract
 stowed-data	644	fzf/.config/fzf/themes/*.sh	Sourced fzf colour snippet
 test-entrypoint	755	tests/test-*.sh	Test suite, run by ./scripts/test.sh
 test-entrypoint	755	tests/integration/*.sh	Integration suite, run explicitly

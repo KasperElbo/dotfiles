@@ -39,6 +39,34 @@ install_state_optional() {
 # is carried forward verbatim with that record, so a checkout that predates a
 # future encoding never mislabels a record it did not write.
 
+# install_lifecycle_remembered_option <platform> <option>
+#
+# One option's value in the last successful install's recorded selection, for
+# this platform only. Quiet by design: an absent, unreadable, foreign-platform
+# or unsupported-schema record simply means "nothing remembered", and so does a
+# value this checkout cannot interpret. ./install.sh --rerun remains the place
+# that reports such a record loudly, because there it is a hard failure rather
+# than a fallback.
+install_lifecycle_remembered_option() {
+  local platform="$1" option="$2" path selection schema recorded_platform value
+  path="$(install_state_path)"
+  [[ -f "$path" ]] || return 1
+  profile_state_validate_file "$path" install >/dev/null 2>&1 || return 1
+
+  selection="$(install_state_optional "$path" last_successful_selection)"
+  [[ -n "$selection" ]] || return 1
+
+  schema="$(install_state_optional "$path" selection_schema)"
+  [[ "$schema" == "$INSTALL_SELECTION_SCHEMA_VERSION" ]] || return 1
+
+  recorded_platform="$(install_state_optional "$path" last_successful_platform)"
+  [[ "$recorded_platform" == "$platform" ]] || return 1
+
+  value="$(install_selection_record_value "$selection" "$option")" || return 1
+  install_selection_value_is_valid "$platform" "$option" "$value" || return 1
+  printf '%s\n' "$value"
+}
+
 install_lifecycle_carry_forward_entries() {
   local path selection platform recorded_at schema
   path="$(install_state_path)"
