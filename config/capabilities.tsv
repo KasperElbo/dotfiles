@@ -36,7 +36,7 @@ hardening	fedora	workstation	--hardening	disabled	base	-	dnf	audit,dnf5-plugin-a
 hardening	fedora-wsl	workstation	-	disabled	-	-	unsupported	-	-	none	-	-	docs/platforms/fedora-wsl.md	intentional-absence	unsupported	-	-
 hardening	macos	workstation	-	disabled	-	-	unsupported	-	-	none	-	-	docs/platforms/macos.md	intentional-absence	unsupported	-	-
 hardening	parrot-ctf	ctf-guest	-	disabled	-	-	unsupported	-	-	none	-	-	docs/platforms/parrot-ctf.md	intentional-absence	unsupported	-	-
-desktop-tools	fedora	workstation	--desktop-tools	disabled	base	-	dnf+rpmfusion	gimp,pdfarranger,mpv,skanpage	-	platforms/fedora/scripts/verify-desktop-tools.sh	desktop-tools	desktop-tools	docs/profiles/desktop-tools.md	native+third-party	implemented	platforms/fedora/scripts/install-desktop-tools.sh	-
+desktop-tools	fedora	workstation	--desktop-tools	disabled	base	-	dnf+rpmfusion	gimp,pdfarranger,mpv,skanpage,chromium,desktop-file-utils	-	platforms/fedora/scripts/verify-desktop-tools.sh	desktop-tools	desktop-tools	docs/profiles/desktop-tools.md	native+third-party	implemented	platforms/fedora/scripts/install-desktop-tools.sh	-
 desktop-tools	fedora-wsl	workstation	-	disabled	-	-	unsupported	-	-	none	-	-	docs/platforms/fedora-wsl.md	intentional-absence	unsupported	-	-
 desktop-tools	macos	workstation	-	disabled	-	-	unsupported	-	-	none	-	-	docs/platforms/macos.md	intentional-absence	unsupported	-	-
 desktop-tools	parrot-ctf	ctf-guest	-	disabled	-	-	unsupported	-	-	none	-	-	docs/platforms/parrot-ctf.md	intentional-absence	unsupported	-	-

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Outlook Web App in a standalone Chromium window, for a Microsoft 365 mailbox
+# that no native mail client can reach. Chromium comes from the desktop-tools
+# profile while Super+M comes from the Sway config, so the two can be installed
+# apart; say so where it is seen instead of failing as silently as Sway's exec.
+if ! command -v chromium-browser >/dev/null 2>&1; then
+  message="chromium-browser not found; install the desktop-tools profile (./install.sh --desktop-tools)"
+  printf 'outlook-web: %s\n' "$message" >&2
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send "Outlook Web" "$message"
+  fi
+  exit 1
+fi
+
+exec chromium-browser --app=https://outlook.office.com/mail/

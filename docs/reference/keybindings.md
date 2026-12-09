@@ -314,7 +314,7 @@ The shell re-exec belongs to the Zsh wrapper, not to the command; see
 
 ## Complete action reference
 
-Every action this repository defines or deliberately puts in front of you: 241 entries, grouped by the platform they exist on.
+Every action this repository defines or deliberately puts in front of you: 242 entries, grouped by the platform they exist on.
 
 **Origin** is the distinction that matters when something behaves unexpectedly.
 `repository` means this repository binds it, and the `Source` column says where.
@@ -546,6 +546,7 @@ choice with a recorded reason, never an omission.
 | `Super+Alt+K` | Switch between the US and Danish keyboard layouts | key | repository | `sway` | the tracked config | yes | `platforms/fedora/stow/sway/.config/sway/config` |
 | `Super+P` | Open Fuzzel (application launcher) | key | repository | `sway` | the tracked config | yes | `platforms/fedora/stow/sway/.config/sway/config` |
 | `Super+Enter` | Open Ghostty | key | repository | `sway` | the tracked config | yes | `platforms/fedora/stow/sway/.config/sway/config` |
+| `Super+M` | Open the Outlook Web App in a standalone Chromium window (outlook-web) | key | repository | `sway` | the tracked config | yes | `platforms/fedora/stow/sway/.config/sway/config` |
 | `Super+Shift+Space` | Toggle floating | key | repository | `sway` | the tracked config | yes | `platforms/fedora/stow/sway/.config/sway/config` |
 | `Super+B / Super+V` | Split horizontal / vertical | key | repository | `sway` | the tracked config | yes | `platforms/fedora/stow/sway/.config/sway/config` |
 | `Super+S / Super+W` | Stacking / tabbed layout | key | repository | `sway` | the tracked config | yes | `platforms/fedora/stow/sway/.config/sway/config` |
@@ -727,7 +728,7 @@ choice with a recorded reason, never an omission.
 
 ### Why an action is not on a printable sheet
 
-47 of the 241 registered actions are deliberately kept off every sheet:
+47 of the 242 registered actions are deliberately kept off every sheet:
 
 | Action | Reason |
 |---|---|
