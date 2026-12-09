@@ -141,9 +141,15 @@ gate requires it: a document nothing links to fails `./scripts/lint.sh`.
 
 ### Record index
 
-No record has been made yet. Until one exists, every boundary these checklists
-cover has no manual evidence at any commit, which is exactly what the platform
-guides already say about it.
+- [2026-12-09, Apple Silicon macOS, `58c757a`](records/2026-12-09-macos-58c757a.md):
+  made from a shell with no one at the machine, so only SIP and Gatekeeper
+  (MAC-02) pass; everything that needs a person is `not observed`, with what
+  the shell did see in its notes.
+
+No Fedora ASUS or Windows host record has been made yet. Until one exists,
+those checklists' boundaries have no manual evidence at any commit, which is
+exactly what the platform guides already say about them; and the macOS
+record above leaves every interactive boundary still to be observed.
 
 ## How to make a record
 
@@ -156,8 +162,32 @@ guides already say about it.
    `./doctor` that it reports `Checkout matches installed revision` followed
    by the same commit. (The Windows host has no `./doctor`; `git rev-parse HEAD`
    in the checkout the bootstrap ran from is the commit.)
-4. Copy [the template](template.md) to its path under `records/`, fill in the
-   **Record** table, and paste the checklist's results table into **Results**.
+4. Start the record. On the macOS or Fedora machine itself, from the tested
+   checkout:
+
+   ```bash
+   ./scripts/new-acceptance-record.py macos.md > record.md
+   ```
+
+   with `fedora-asus.md` on Fedora. It prints [the template](template.md) with
+   the guidance removed, the checklist's results table in **Results**, and the
+   **Record** fields filled in from what the machine reports about itself: the
+   commit, today's date, the model, firmware, operating system, kernel and
+   desktop versions, and the installer command and options the last
+   successful installation recorded for `--rerun`. It reads only sources that
+   carry no identity (never a serial number, hardware UUID, hostname, account
+   or network), and refuses to print a record the lint gate's personal-data
+   check would reject. On standard error it names the file path under
+   `records/` to save it as, and warns when the checkout has uncommitted
+   changes, when the installed revision is not `HEAD`, or when the last
+   installation did not finish. Every outcome, **Commands**, **Peripherals**
+   and **Known exclusions** stay for you to fill in. When the record is
+   committed from a newer tree than the tested one, run the newer tree's
+   helper with `--checkout` naming the tested checkout.
+
+   The Windows host has no shell this can run in: copy the template to its
+   path under `records/` by hand, fill in the **Record** table, and paste the
+   checklist's results table into **Results**.
 5. Work through every item in order, and give each one an outcome and, where the
    outcome needs it, a note. Put every command you ran, exactly as typed, into
    **Commands**.
