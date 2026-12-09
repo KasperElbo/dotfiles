@@ -13,15 +13,31 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../../common/lib/preflight.sh"
 preflight_xdg_layout || die "Refusing to stow; nothing in $HOME was changed."
 
 require_command stow
-[[ $# -eq 0 ]] || die "Unknown option: $1"
 
-platform_stow_dir="$DOTFILES_ROOT/platforms/fedora-wsl/stow"
+install_aerc="false"
+while (($#)); do
+  case "$1" in
+  --aerc) install_aerc="true" ;;
+  *) die "Unknown option: $1" ;;
+  esac
+  shift
+done
+
 packages=(interop nvim-wsl theme-hooks zsh-platform)
+
+# aerc's configuration and theme hook are shared with the other platforms, so
+# that package sits at the top of the checkout rather than under this
+# platform's stow directory; each package's root is resolved, not assumed.
+if [[ "$install_aerc" == "true" ]]; then
+  packages+=(aerc)
+fi
 
 # Checked before common/stow.sh links anything, which checks its own packages
 # the same way, so no conflict is found after part of HOME is already stowed.
 specs=()
-for package in "${packages[@]}"; do specs+=("$platform_stow_dir::$package"); done
+for package in "${packages[@]}"; do
+  specs+=("$(capability_stow_package_root fedora-wsl "$package")::$package")
+done
 preflight_stow_packages "${specs[@]}" || die "Refusing to stow; nothing in $HOME was changed."
 
 "$DOTFILES_ROOT/common/stow.sh" --headless
@@ -29,12 +45,12 @@ preflight_stow_packages "${specs[@]}" || die "Refusing to stow; nothing in $HOME
 info "Stowing Fedora WSL integration into $HOME"
 
 for package in "${packages[@]}"; do
-  package_dir="$platform_stow_dir/$package"
+  package_dir="$(capability_stow_package_root fedora-wsl "$package")/$package"
   [[ -d "$package_dir" ]] || die "Missing Fedora WSL Stow package: $package"
 
   info "Stowing Fedora WSL package $package"
   stow \
-    --dir="$platform_stow_dir" \
+    --dir="$(dirname "$package_dir")" \
     --target="$HOME" \
     --restow \
     --no-folding \

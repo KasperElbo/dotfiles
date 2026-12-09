@@ -52,8 +52,8 @@ FLAG_ALTERNATIVE = re.compile(r"(?:^|\|)\s*-")
 # An arm that refuses its flags rather than accepting them. The word boundary
 # matters: `die_if_wsl` is a check the arm runs before accepting the flag, and
 # reading it as a refusal reported the flag as rejected on a platform that
-# takes it.
-REJECTION = re.compile(r"die\b")
+# takes it. `die_usage` is the same refusal with a usage-error status.
+REJECTION = re.compile(r"die(?:_usage)?\b")
 # What a persistent option's arm does beyond moving past its own argument. An
 # arm that only shifts accepts the flag and records nothing, so the machine
 # forgets the selection and `./install.sh --rerun` silently drops it.

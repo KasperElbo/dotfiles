@@ -82,3 +82,18 @@ aerospace	macos	workstation	--aerospace	enabled	base	-	homebrew-cask	aerospace	a
 aerospace	fedora	workstation	-	disabled	-	-	unsupported	-	-	none	-	-	docs/platforms/fedora.md	intentional-absence	unsupported	-	-
 aerospace	fedora-wsl	workstation	-	disabled	-	-	unsupported	-	-	none	-	-	docs/platforms/fedora-wsl.md	intentional-absence	unsupported	-	-
 aerospace	parrot-ctf	ctf-guest	-	disabled	-	-	unsupported	-	-	none	-	-	docs/platforms/parrot-ctf.md	intentional-absence	unsupported	-	-
+email	fedora	workstation	--email	disabled	base	-	pinned-upstream-theme	-	-	common/verify-email.sh	email	email	docs/platforms/fedora.md#optional-email-clients	upstream+pinned	implemented	-	-
+email	fedora-wsl	workstation	--email	disabled	base	-	pinned-upstream-theme	-	-	common/verify-email.sh	email	email	docs/platforms/fedora-wsl.md#optional-email-client	upstream+pinned	implemented	-	excluded:the Fedora WSL job runs on a self-hosted Windows machine whose state carries over between runs, so an optional-profile install there proves that machine rather than the installer; the same profile is installed on the hosted Fedora job, whose runner is fresh every time
+email	macos	workstation	--email	disabled	base	-	pinned-upstream-theme	-	-	common/verify-email.sh	email	email	docs/platforms/macos.md#optional-email-clients	upstream+pinned	implemented	-	-
+email	parrot-ctf	ctf-guest	-	disabled	-	-	unsupported	-	-	none	-	-	docs/platforms/parrot-ctf.md	intentional-absence	unsupported	-	-
+email	windows	windows-host	-	disabled	-	-	unsupported	-	-	none	-	-	docs/platforms/windows.md	intentional-absence	unsupported	-	-
+aerc	fedora	workstation	--aerc	disabled	email	-	dnf	aerc	aerc	common/verify-email.sh	email	email	docs/platforms/fedora.md#optional-email-clients	native	implemented	platforms/fedora/scripts/install-email.sh	-
+aerc	fedora-wsl	workstation	--aerc	disabled	email	-	dnf	aerc	aerc	common/verify-email.sh	email	email	docs/platforms/fedora-wsl.md#optional-email-client	native	implemented	platforms/fedora/scripts/install-email.sh	excluded:the Fedora WSL job runs on a self-hosted Windows machine whose state carries over between runs, so an optional-profile install there proves that machine rather than the installer; the same profile is installed on the hosted Fedora job, whose runner is fresh every time
+aerc	macos	workstation	--aerc	disabled	email	-	homebrew	aerc	aerc	common/verify-email.sh	email	email	docs/platforms/macos.md#optional-email-clients	native	implemented	platforms/macos/scripts/install-email.sh	-
+aerc	parrot-ctf	ctf-guest	-	disabled	-	-	unsupported	-	-	none	-	-	docs/platforms/parrot-ctf.md	intentional-absence	unsupported	-	-
+aerc	windows	windows-host	-	disabled	-	-	unsupported	-	-	none	-	-	docs/platforms/windows.md	intentional-absence	unsupported	-	-
+thunderbird	fedora	workstation	--thunderbird	disabled	email	-	dnf	thunderbird	thunderbird	common/verify-email.sh	email	email	docs/platforms/fedora.md#optional-email-clients	native	implemented	platforms/fedora/scripts/install-email.sh	-
+thunderbird	fedora-wsl	workstation	-	disabled	-	-	unsupported	-	-	none	-	-	docs/platforms/fedora-wsl.md#optional-email-client	intentional-absence	unsupported	-	-
+thunderbird	macos	workstation	--thunderbird	disabled	email	-	homebrew-cask	thunderbird	thunderbird	common/verify-email.sh	email	email	docs/platforms/macos.md#optional-email-clients	native	implemented	platforms/macos/scripts/install-email.sh	-
+thunderbird	parrot-ctf	ctf-guest	-	disabled	-	-	unsupported	-	-	none	-	-	docs/platforms/parrot-ctf.md	intentional-absence	unsupported	-	-
+thunderbird	windows	windows-host	-	disabled	-	-	unsupported	-	-	none	-	-	docs/platforms/windows.md	intentional-absence	unsupported	-	-

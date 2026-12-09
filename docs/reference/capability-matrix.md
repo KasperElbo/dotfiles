@@ -19,6 +19,7 @@ A cell reads one of three ways, and the difference matters:
 
 | Capability | Fedora | Fedora WSL | macOS | Parrot CTF | Windows |
 |---|---|---|---|---|---|
+| `aerc` | ✓ `dnf` | ✓ `dnf` | ✓ `homebrew` | — unsupported | — unsupported |
 | `aerospace` | — unsupported | — unsupported | ✓ `homebrew-cask` | — unsupported | — |
 | `ai` | ✓ `mise` | ✓ `mise` | ✓ `mise` | — unsupported | — |
 | `backpass` | ✓ `mise-npm` | ✓ `mise-npm` | ✓ `mise-npm` | — | — |
@@ -29,6 +30,7 @@ A cell reads one of three ways, and the difference matters:
 | `dev-workflows` | ✓ `repository` | ✓ `repository` | ✓ `repository` | — unsupported | — |
 | `dictation` | ✓ `dnf+pinned-rpm` | — windows-host | ✓ `upstream-dmg` | — unsupported | ✓ `scoop-extras` |
 | `dotnet-debug` | ✓ `mise-easydotnet` | ✓ `mise-easydotnet` | ✓ `mise-easydotnet` | — unsupported | — |
+| `email` | ✓ `pinned-upstream-theme` | ✓ `pinned-upstream-theme` | ✓ `pinned-upstream-theme` | — unsupported | — unsupported |
 | `firstmate` | ✓ `mise+upstream-scripts` | ✓ `mise+upstream-scripts` | ✓ `mise+upstream-scripts` | — | — |
 | `gnhf` | ✓ `mise-npm` | ✓ `mise-npm` | ✓ `mise-npm` | — | — |
 | `hardening` | ✓ `dnf` | — unsupported | — unsupported | — unsupported | — |
@@ -39,5 +41,6 @@ A cell reads one of three ways, and the difference matters:
 | `sway` | ✓ `dnf` | — unsupported | — unsupported | — unsupported | — |
 | `tailscale` | ✓ `dnf-tailscale` | — user-managed | ✓ `homebrew-cask` | — unsupported | — |
 | `terminal` | ✓ `base` | — windows-host | ✓ `base` | ✓ `repository+upstream-font-only` | ✓ `scoop-noctty` |
+| `thunderbird` | ✓ `dnf` | — unsupported | ✓ `homebrew-cask` | — unsupported | — unsupported |
 | `vm-guest` | ✓ `dnf` | — | — | ✓ `apt` | — |
 | `vm-host` | ✓ `dnf` | — | — | — unsupported | — |

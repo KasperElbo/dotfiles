@@ -30,6 +30,14 @@ die() {
   exit 1
 }
 
+# A command line the installer refuses before resolving anything: the same
+# report as die, with the conventional usage-error status, so a caller can tell
+# "you asked for something malformed" from "the run failed".
+die_usage() {
+  printf '\033[1;31mERROR:\033[0m %s\n' "$*" >&2
+  exit 2
+}
+
 command_exists() {
   command -v "$1" >/dev/null 2>&1
 }

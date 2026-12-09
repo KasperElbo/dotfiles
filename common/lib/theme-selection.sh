@@ -62,27 +62,11 @@ theme_existing_flavour() {
 }
 
 # The flavour inside the last successful install's remembered selection, for
-# this platform only. Quiet by design: an absent, unreadable, foreign-platform
-# or unsupported-schema record simply means "nothing remembered", which the
-# next tier handles. ./install.sh --rerun remains the place that reports such
-# a record loudly, because there it is a hard failure rather than a fallback.
+# this platform only. Anything install_lifecycle_remembered_option treats as
+# "nothing remembered" is that here too, and the next tier handles it.
 theme_remembered_flavour() {
-  local platform="$1" path selection schema recorded_platform value
-  path="$(install_state_path)"
-  [[ -f "$path" ]] || return 1
-  profile_state_validate_file "$path" install >/dev/null 2>&1 || return 1
-
-  selection="$(install_state_optional "$path" last_successful_selection)"
-  [[ -n "$selection" ]] || return 1
-
-  schema="$(install_state_optional "$path" selection_schema)"
-  [[ "$schema" == "$INSTALL_SELECTION_SCHEMA_VERSION" ]] || return 1
-
-  recorded_platform="$(install_state_optional "$path" last_successful_platform)"
-  [[ "$recorded_platform" == "$platform" ]] || return 1
-
-  value="$(install_selection_record_value "$selection" theme)" || return 1
-  install_selection_value_is_valid "$platform" theme "$value" || return 1
+  local platform="$1" value
+  value="$(install_lifecycle_remembered_option "$platform" theme)" || return 1
   theme_flavour_is_valid "$platform" "$value" || return 1
   printf '%s\n' "$value"
 }

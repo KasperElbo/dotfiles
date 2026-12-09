@@ -99,6 +99,7 @@ The last run's records stay in `~/.local/state/dotfiles/theme-actions.log`.
 |---|---|---|
 | `theme` command | `bin/.local/bin/theme`, on `PATH` as `~/.local/bin/theme` | Writes the shared state files, runs the installed platform hooks, and reports what applied |
 | Platform theme hook | `~/.config/dotfiles/theme-hooks.d/*.sh`, stowed per platform | Applies the desktop half: KDE/Sway/Waybar/Fuzzel/Mako/swaylock and the wallpaper on Fedora, the Noctty bridge on Fedora WSL, the desktop wallpaper on macOS. The Parrot guest installs none |
+| Client theme hook | `aerc.sh` and `thunderbird.sh` in the same directory, stowed with each email client | Reports whether aerc's derived styleset is the flavour's pinned one, and points Thunderbird's theme policy at the flavour's pinned add-on; see [the email profile](../profiles/email.md) |
 | Zsh `theme` function | `zsh/.config/zsh/.zshrc` | **Re-execs the shell** (`exec zsh`) after a successful or partially successful run, so this shell picks up the new `DOTFILES_THEME` and its fzf/bat/Lazygit/Starship selections |
 
 The re-exec is the shell wrapper's doing, not the command's. Running

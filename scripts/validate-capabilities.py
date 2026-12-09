@@ -138,6 +138,8 @@ ARRAY_OWNERS = {
     # to the platform image rather than to any capability here.
     ("platforms/fedora/scripts/install-desktop-tools.sh", "baseline_packages"): None,
     ("platforms/fedora/scripts/install-desktop-tools.sh", "added_packages"): "desktop-tools",
+    ("platforms/fedora/scripts/install-email.sh", "aerc_packages"): "aerc",
+    ("platforms/fedora/scripts/install-email.sh", "thunderbird_packages"): "thunderbird",
     ("platforms/fedora/scripts/install-dictation.sh", "packages"): "dictation",
 }
 
@@ -469,7 +471,7 @@ class UnreadablePackageArray(Exception):
 # composed -- so a line that redirects or pipes its output is kept too, since
 # it is producing something rather than reporting.
 MESSAGE_COMMAND = re.compile(
-    r"^\s*(?:echo|info|note|notice|warn|warning|error|die|fail|pass|skip|step|"
+    r"^\s*(?:echo|info|note|notice|warn|warning|error|die(?:_usage)?|fail|pass|skip|step|"
     r"log|say|summary|usage)\b(?![^\n]*[|>])"
 )
 # The word that opens a heredoc, whose body is data rather than commands.

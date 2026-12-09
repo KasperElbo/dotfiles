@@ -307,6 +307,19 @@ coherence_pairs() {
         "$commit" "$flavour" "$digest"
     done
     ;;
+  catppuccin-aerc | catppuccin-thunderbird)
+    (
+      # shellcheck source=../common/lib/email.sh
+      source "$pin_file" || exit 1
+      for flavour in latte frappe macchiato mocha; do
+        if [[ "$source" == catppuccin-aerc ]]; then
+          printf '%s\t%s\n' "$(email_aerc_styleset_url "$flavour")" "$(email_aerc_styleset_sha256 "$flavour")"
+        else
+          printf '%s\t%s\n' "$(email_thunderbird_xpi_url "$flavour")" "$(email_thunderbird_xpi_sha256 "$flavour")"
+        fi
+      done
+    )
+    ;;
   scoop-installer)
     commit="$(pin_value "$pin_file" "$pin_key")" || return 1
     digest="$(pin_value "$pin_file" InstallerSha256)" || return 1

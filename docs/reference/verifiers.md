@@ -21,6 +21,7 @@ tells those apart and names who owns each deliberate absence.
 | Verifier | Capabilities it proves | Selected by |
 |---|---|---|
 | `common/verify-ai.sh` | `ai`, `backpass`, `codex`, `firstmate`, `gnhf` | `--ai`, `--backpass`, `--codex`, `--firstmate`, `--gnhf` |
+| `common/verify-email.sh` | `aerc`, `email`, `thunderbird` | `--aerc`, `--email`, `--thunderbird` |
 | `common/verify-ocaml.sh` | `ocaml` | `--ocaml` |
 | `platforms/fedora/scripts/verify-asus-hardware.sh` | `hardware` | `--hardware` |
 | `platforms/fedora/scripts/verify-containers.sh` | `containers` | `--containers` |
@@ -38,6 +39,7 @@ tells those apart and names who owns each deliberate absence.
 | Verifier | Capabilities it proves | Selected by |
 |---|---|---|
 | `common/verify-ai.sh` | `ai`, `backpass`, `codex`, `firstmate`, `gnhf` | `--ai`, `--backpass`, `--codex`, `--firstmate`, `--gnhf` |
+| `common/verify-email.sh` | `aerc`, `email` | `--aerc`, `--email` |
 | `common/verify-ocaml.sh` | `ocaml` | `--ocaml` |
 | `platforms/fedora-wsl/scripts/verify-containers.sh` | `containers` | `--containers` |
 | `platforms/fedora-wsl/scripts/verify.sh` | `base`, `dotnet-debug`, `latex` | `--latex` |
@@ -48,6 +50,7 @@ tells those apart and names who owns each deliberate absence.
 | Verifier | Capabilities it proves | Selected by |
 |---|---|---|
 | `common/verify-ai.sh` | `ai`, `backpass`, `codex`, `firstmate`, `gnhf` | `--ai`, `--backpass`, `--codex`, `--firstmate`, `--gnhf` |
+| `common/verify-email.sh` | `aerc`, `email`, `thunderbird` | `--aerc`, `--email`, `--thunderbird` |
 | `common/verify-ocaml.sh` | `ocaml` | `--ocaml` |
 | `platforms/macos/scripts/verify.sh` | `aerospace`, `base`, `containers`, `dictation`, `dotnet-debug`, `tailscale`, `terminal` | `--aerospace`, `--containers`, `--dictation`, `--tailscale` |
 | `scripts/test-dev-workflows.sh` | `dev-workflows` | `--dev-workflows` |

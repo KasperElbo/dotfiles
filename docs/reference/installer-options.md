@@ -39,6 +39,9 @@ Platform guide: [../platforms/fedora.md](../platforms/fedora.md)
 | `hardware` | `--hardware` | — | — | `ga402xz\|ga402rk` | ASUS hardware model | `hardware` | [docs/platforms/fedora.md](../platforms/fedora.md#asus-laptop-hardware) |
 | `secure-boot` | `--secure-boot` | — | `false` | — | Require Secure Boot for the selected hardware | — | — |
 | `charge-limit` | `--charge-limit` | — | — | `40..100` | ASUS battery charge limit | — | — |
+| `email` | `--email` | `--no-email` | `false` | — | Email profile: a mail client themed with the current flavour | `email` | [docs/platforms/fedora.md](../platforms/fedora.md#optional-email-clients) |
+| `aerc` | `--aerc` | `--no-aerc` | `inherit` | — | Email client: aerc (terminal) | `aerc` | [docs/platforms/fedora.md](../platforms/fedora.md#optional-email-clients) |
+| `thunderbird` | `--thunderbird` | `--no-thunderbird` | `inherit` | — | Email client: Thunderbird | `thunderbird` | [docs/platforms/fedora.md](../platforms/fedora.md#optional-email-clients) |
 
 ## Fedora on WSL (`--platform fedora-wsl`)
 
@@ -56,6 +59,8 @@ Platform guide: [../platforms/fedora-wsl.md](../platforms/fedora-wsl.md)
 | `firstmate` | `--firstmate` | `--no-firstmate` | `inherit` | — | AI subcomponent: FirstMate toolchain | `firstmate` | [docs/profiles/ai.md](../profiles/ai.md) |
 | `gnhf` | `--gnhf` | `--no-gnhf` | `inherit` | — | AI subcomponent: GNHF | `gnhf` | [docs/profiles/ai.md](../profiles/ai.md) |
 | `backpass` | `--backpass` | `--no-backpass` | `inherit` | — | AI subcomponent: backpass | `backpass` | [docs/profiles/ai.md](../profiles/ai.md) |
+| `email` | `--email` | `--no-email` | `false` | — | Email profile: a mail client themed with the current flavour | `email` | [docs/platforms/fedora-wsl.md](../platforms/fedora-wsl.md#optional-email-client) |
+| `aerc` | `--aerc` | `--no-aerc` | `inherit` | — | Email client: aerc (terminal) | `aerc` | [docs/platforms/fedora-wsl.md](../platforms/fedora-wsl.md#optional-email-client) |
 
 ## Apple Silicon macOS (`--platform macos`)
 
@@ -75,6 +80,9 @@ Platform guide: [../platforms/macos.md](../platforms/macos.md)
 | `gnhf` | `--gnhf` | `--no-gnhf` | `inherit` | — | AI subcomponent: GNHF | `gnhf` | [docs/profiles/ai.md](../profiles/ai.md) |
 | `backpass` | `--backpass` | `--no-backpass` | `inherit` | — | AI subcomponent: backpass | `backpass` | [docs/profiles/ai.md](../profiles/ai.md) |
 | `aerospace` | `--aerospace` | `--no-aerospace` | `true` | — | AeroSpace tiling window manager | `aerospace` | [docs/platforms/macos.md](../platforms/macos.md#5-aerospace-decision-record) |
+| `email` | `--email` | `--no-email` | `false` | — | Email profile: a mail client themed with the current flavour | `email` | [docs/platforms/macos.md](../platforms/macos.md#optional-email-clients) |
+| `aerc` | `--aerc` | `--no-aerc` | `inherit` | — | Email client: aerc (terminal) | `aerc` | [docs/platforms/macos.md](../platforms/macos.md#optional-email-clients) |
+| `thunderbird` | `--thunderbird` | `--no-thunderbird` | `inherit` | — | Email client: Thunderbird | `thunderbird` | [docs/platforms/macos.md](../platforms/macos.md#optional-email-clients) |
 
 ## Parrot Security Edition CTF guest (`--platform parrot-ctf`)
 

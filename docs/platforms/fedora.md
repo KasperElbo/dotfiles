@@ -249,3 +249,31 @@ configuration does not alter the MUX or change GPU mode. The installer adds a
 proprietary `nvidia_drm` module is loaded, because Sway 1.11 otherwise refuses
 to start. If an external output is absent, log back into Plasma and inspect the
 current ASUS/NVIDIA state before changing local output rules.
+
+## Optional email clients
+
+```bash
+./install.sh --email --aerc                  # the terminal client
+./install.sh --email --thunderbird           # Thunderbird
+./install.sh --email --aerc --thunderbird    # both
+```
+
+Both clients come from Fedora's repositories and wear the machine's Catppuccin
+flavour, following every later `theme <flavour>`. `--email` needs at least one
+client flag and each client flag needs `--email` (exit 2 otherwise); a client
+flag left out keeps what the last install selected, and turning one off
+uninstalls nothing. The full rules are in [the email profile](../profiles/email.md).
+
+- **aerc** reads its styleset from `~/.config/dotfiles/aerc-styleset`, which
+  `theme` rewrites; a running aerc applies a switch on `:reload`.
+- **Thunderbird** is themed through an enterprise policy, the one route that
+  selects a theme add-on without a click. The installer links
+  `/etc/thunderbird/policies/policies.json`, once and with sudo, to
+  `~/.config/dotfiles/thunderbird-policies.json`, which `theme` rewrites. That
+  makes it a system-wide policy editable without root, which replaces any
+  `policies.json` Fedora ships in Thunderbird's `distribution/` directory; see
+  [the Fedora trade-off](../profiles/email.md#the-fedora-trade-off). A running
+  Thunderbird keeps its theme until it is restarted.
+
+**Accounts are a manual step.** Add them in each client on first start; this
+repository never stores an account, address or credential.

@@ -47,6 +47,7 @@ current support contract. A guide never says a capability is "waiting for" or
 - [profiles/dictation.md](profiles/dictation.md) — local, offline voice dictation
 - [profiles/tailscale.md](profiles/tailscale.md) — Tailscale networking
 - [profiles/ai.md](profiles/ai.md) — the AI-assisted development toolchain
+- [profiles/email.md](profiles/email.md) — aerc and Thunderbird, themed with the current flavour
 
 ### Workflows
 

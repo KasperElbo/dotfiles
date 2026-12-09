@@ -29,6 +29,7 @@ repository fetches, with its pinning tier, is
 |---|---|---|---|---|---|
 | Catppuccin wallpapers (converted to WebP, lock variants blurred/darkened) | `theme-assets/.local/share/wallpapers/` | [zhichaoh/catppuccin-wallpapers](https://github.com/zhichaoh/catppuccin-wallpapers) | `1023077979591cdeca76aae94e0359da1707a60e` | MIT | [`LICENSES/Catppuccin.txt`](../../LICENSES/Catppuccin.txt) |
 | Catppuccin palette values used by the tracked Ghostty, fzf, Lazygit, delta and Starship theme files | `ghostty/.config/ghostty/themes/`, `fzf/.config/fzf/themes/`, `lazygit/.config/lazygit/themes/`, `git/.config/git/themes/`, `config/starship/palettes/`, `starship/.config/starship/` | [catppuccin/catppuccin](https://github.com/catppuccin/catppuccin) | palette values, per-port | MIT | [`LICENSES/Catppuccin.txt`](../../LICENSES/Catppuccin.txt) |
+| Catppuccin aerc stylesets and Thunderbird theme add-ons, unmodified, as test fixtures only | `tests/fixtures/email/` | [catppuccin/aerc](https://github.com/catppuccin/aerc), [catppuccin/thunderbird](https://github.com/catppuccin/thunderbird) | `3580c723ee071e512d5e41bf88cea837b4f23746`, `575ab278460137dba10c1a23d00af0bc583fe509` | MIT | the upstream `LICENSE` beside each set |
 | LazyVim starter template, modified | `nvim-lazyvim/.config/nvim/` | [LazyVim/starter](https://github.com/LazyVim/starter) | starter template | Apache-2.0 | [`nvim-lazyvim/.config/nvim/LICENSE`](../../nvim-lazyvim/.config/nvim/LICENSE) |
 
 ## Material fetched at install time, not vendored
@@ -43,6 +44,8 @@ normative source for them.
 | Catppuccin tmux theme | [catppuccin/tmux](https://github.com/catppuccin/tmux) | `catppuccin-tmux` (git tag) | MIT |
 | Catppuccin KDE theme | [catppuccin/kde](https://github.com/catppuccin/kde) | `catppuccin-kde` (git tag) | MIT |
 | Catppuccin bat/delta syntax themes | [catppuccin/bat](https://github.com/catppuccin/bat) | `catppuccin-bat-themes` (commit + sha256) | MIT |
+| Catppuccin aerc stylesets (email profile) | [catppuccin/aerc](https://github.com/catppuccin/aerc) | `catppuccin-aerc` (commit + sha256) | MIT |
+| Catppuccin Thunderbird themes (email profile) | [catppuccin/thunderbird](https://github.com/catppuccin/thunderbird) | `catppuccin-thunderbird` (commit + sha256) | MIT |
 | Hack Nerd Font | [ryanoasis/nerd-fonts](https://github.com/ryanoasis/nerd-fonts) | `hack-nerd-font` (release + sha256) | MIT (Hack: MIT; Bitstream Vera: Bitstream Vera Fonts Copyright) |
 | Ghost Pepper (macOS dictation application) | [matthartman/ghost-pepper](https://github.com/matthartman/ghost-pepper) | `ghost-pepper-release` (release + sha256) | MIT |
 

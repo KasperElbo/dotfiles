@@ -21,6 +21,9 @@ fedora	backpass	tristate	--backpass	--no-backpass	inherit	-	backpass	AI subcompo
 fedora	hardware	value	--hardware	-	-	ga402xz|ga402rk	hardware	ASUS hardware model
 fedora	secure-boot	boolean	--secure-boot	-	false	-	-	Require Secure Boot for the selected hardware
 fedora	charge-limit	value	--charge-limit	-	-	40..100	-	ASUS battery charge limit
+fedora	email	boolean	--email	--no-email	false	-	email	Email profile: a mail client themed with the current flavour
+fedora	aerc	tristate	--aerc	--no-aerc	inherit	-	aerc	Email client: aerc (terminal)
+fedora	thunderbird	tristate	--thunderbird	--no-thunderbird	inherit	-	thunderbird	Email client: Thunderbird
 fedora-wsl	theme	value	--theme	-	macchiato	latte|frappe|macchiato|mocha	-	Catppuccin flavour
 fedora-wsl	ocaml	boolean	--ocaml	--no-ocaml	false	-	ocaml	OCaml profile
 fedora-wsl	latex	boolean	--latex	--no-latex	false	-	latex	LaTeX toolchain
@@ -31,6 +34,8 @@ fedora-wsl	codex	tristate	--codex	--no-codex	inherit	-	codex	AI subcomponent: Co
 fedora-wsl	firstmate	tristate	--firstmate	--no-firstmate	inherit	-	firstmate	AI subcomponent: FirstMate toolchain
 fedora-wsl	gnhf	tristate	--gnhf	--no-gnhf	inherit	-	gnhf	AI subcomponent: GNHF
 fedora-wsl	backpass	tristate	--backpass	--no-backpass	inherit	-	backpass	AI subcomponent: backpass
+fedora-wsl	email	boolean	--email	--no-email	false	-	email	Email profile: a mail client themed with the current flavour
+fedora-wsl	aerc	tristate	--aerc	--no-aerc	inherit	-	aerc	Email client: aerc (terminal)
 macos	theme	value	--theme	-	macchiato	latte|frappe|macchiato|mocha	-	Catppuccin flavour
 macos	ocaml	boolean	--ocaml	--no-ocaml	false	-	ocaml	OCaml profile
 macos	containers	boolean	--containers	--no-containers	false	-	containers	Podman machine profile
@@ -43,4 +48,7 @@ macos	firstmate	tristate	--firstmate	--no-firstmate	inherit	-	firstmate	AI subco
 macos	gnhf	tristate	--gnhf	--no-gnhf	inherit	-	gnhf	AI subcomponent: GNHF
 macos	backpass	tristate	--backpass	--no-backpass	inherit	-	backpass	AI subcomponent: backpass
 macos	aerospace	boolean	--aerospace	--no-aerospace	true	-	aerospace	AeroSpace tiling window manager
+macos	email	boolean	--email	--no-email	false	-	email	Email profile: a mail client themed with the current flavour
+macos	aerc	tristate	--aerc	--no-aerc	inherit	-	aerc	Email client: aerc (terminal)
+macos	thunderbird	tristate	--thunderbird	--no-thunderbird	inherit	-	thunderbird	Email client: Thunderbird
 parrot-ctf	theme	value	--theme	-	macchiato	latte|frappe|macchiato|mocha	-	Catppuccin flavour

@@ -23,6 +23,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/../../common/lib/capabilities.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/../../common/lib/install-lifecycle.sh"
 # shellcheck source=../../common/lib/theme-selection.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../../common/lib/theme-selection.sh"
+# shellcheck source=../../common/lib/email.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../../common/lib/email.sh"
 # shellcheck source=lib/wsl.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/wsl.sh"
 # shellcheck source=lib/containers.sh
@@ -40,6 +42,9 @@ install_containers=false; containers_api_socket=false; install_ai=false
 # additive -- keep whatever is already installed -- so it must stay
 # distinguishable from an explicit --no-<component> removal request.
 ai_codex=''; ai_firstmate=''; ai_gnhf=''; ai_backpass=''
+# Empty means the client flag was omitted; email_resolve_selection decides
+# what that keeps from the last install (common/lib/email.sh).
+install_email=false; email_aerc=''
 interactive=true; dry_run=false; run_dev_workflows=false
 
 usage() {
@@ -55,6 +60,10 @@ EOF
 
   AI subcomponents are additive: omitting one leaves it installed.
   --no-<component> is the only thing that removes one, and it confirms first.
+  The email profile needs its one client here, aerc: give both --email and
+  its client flag. Leaving that flag out keeps what the last install selected;
+  turning it or the profile off uninstalls nothing. Mail accounts are added
+  by hand.
 
 Execution controls, for this run only:
   --dev-workflows    Run the disposable development workflow smoke tests
@@ -66,7 +75,8 @@ Execution controls, for this run only:
   -h, --help         Show this help
 
 Desktop, hardware, Tailscale, and VM profiles are intentionally unsupported.
-Windows owns terminal behavior and Tailscale for this profile.
+Windows owns terminal behavior and Tailscale for this profile. The email
+profile offers aerc only: a graphical mail client belongs on Windows.
 EOF
 }
 
@@ -82,6 +92,9 @@ while (($#)); do
   --firstmate) ai_firstmate=true; shift ;; --no-firstmate) ai_firstmate=false; shift ;;
   --gnhf) ai_gnhf=true; shift ;; --no-gnhf) ai_gnhf=false; shift ;;
   --backpass) ai_backpass=true; shift ;; --no-backpass) ai_backpass=false; shift ;;
+  --email) install_email=true; shift ;; --no-email) install_email=false; shift ;;
+  --aerc) email_aerc=true; shift ;; --no-aerc) email_aerc=false; shift ;;
+  --thunderbird | --no-thunderbird) die_usage "$1 is not supported on Fedora WSL: the email profile offers aerc only here; use a mail client on the Windows host." ;;
   --dev-workflows) run_dev_workflows=true; shift ;; --no-dev-workflows) run_dev_workflows=false; shift ;;
   --smoke-test) warn '--smoke-test is deprecated; use --dev-workflows instead.'; run_dev_workflows=true; shift ;;
   --tailscale | --no-tailscale) die '--tailscale is not supported on Fedora WSL: install Tailscale on the Windows host instead.' ;;
@@ -104,6 +117,8 @@ theme_source="$THEME_RESOLVED_SOURCE"
 [[ -z "$ai_firstmate" || "$install_ai" == true ]] || die '--firstmate/--no-firstmate requires --ai'
 [[ -z "$ai_gnhf" || "$install_ai" == true ]] || die '--gnhf/--no-gnhf requires --ai'
 [[ -z "$ai_backpass" || "$install_ai" == true ]] || die '--backpass/--no-backpass requires --ai'
+email_resolve_selection fedora-wsl "$install_email" "$email_aerc" ''
+email_aerc="$EMAIL_AERC"
 
 # The resolved persistent configuration of this run; transient controls
 # (--dry-run, --non-interactive, --dev-workflows) are deliberately excluded.
@@ -118,6 +133,8 @@ install_selection_set codex "${ai_codex:-inherit}"
 install_selection_set firstmate "${ai_firstmate:-inherit}"
 install_selection_set gnhf "${ai_gnhf:-inherit}"
 install_selection_set backpass "${ai_backpass:-inherit}"
+install_selection_set email "$install_email"
+install_selection_set aerc "$email_aerc"
 install_selection="$(install_selection_serialize)"
 # The command a failed run prints: this selection plus the transient controls
 # that add work to this run's plan, because the selection deliberately leaves
@@ -131,7 +148,7 @@ DOTFILES_RERUN_COMMAND="$(install_lifecycle_rerun_command fedora-wsl "$install_s
 wsl_selected_capabilities() {
   local selection
   printf '%s\n' base dotnet-debug
-  for selection in "$install_ocaml:ocaml" "$install_latex:latex" "$install_containers:containers" "$install_ai:ai" "$ai_codex:codex" "$ai_firstmate:firstmate" "$ai_gnhf:gnhf" "$ai_backpass:backpass"; do
+  for selection in "$install_ocaml:ocaml" "$install_latex:latex" "$install_containers:containers" "$install_ai:ai" "$ai_codex:codex" "$ai_firstmate:firstmate" "$ai_gnhf:gnhf" "$ai_backpass:backpass" "$install_email:email" "$email_aerc:aerc"; do
     [[ "${selection%%:*}" != true ]] || printf '%s\n' "${selection#*:}"
   done
 }
@@ -151,7 +168,7 @@ wsl_interop_command() { printf '%s\n' platforms/fedora-wsl/scripts/configure-int
 wsl_ocaml_native_command() { printf '%s\n' platforms/fedora/scripts/install-ocaml.sh --wsl; }
 wsl_latex_command() { printf '%s\n' platforms/fedora/scripts/install-latex.sh; }
 wsl_local_command() { printf '%s\n' common/setup-local.sh fedora-wsl "$theme"; }
-wsl_stow_command() { printf '%s\n' platforms/fedora-wsl/scripts/stow.sh; }
+wsl_stow_command() { printf '%s\n' platforms/fedora-wsl/scripts/stow.sh; [[ "$email_aerc" != true ]] || printf '%s\n' --aerc; }
 wsl_mise_command() { printf '%s\n' common/install-mise.sh; }
 wsl_nvim_command() { printf '%s\n' common/install-neovim-tools.sh; }
 wsl_ocaml_command() { printf '%s\n' common/install-ocaml.sh; }
@@ -164,6 +181,7 @@ wsl_ai_command() {
   case "$ai_gnhf" in true) printf '%s\n' --gnhf ;; false) printf '%s\n' --no-gnhf ;; esac
   case "$ai_backpass" in true) printf '%s\n' --backpass ;; false) printf '%s\n' --no-backpass ;; esac
 }
+wsl_email_command() { printf '%s\n' platforms/fedora/scripts/install-email.sh; [[ "$email_aerc" != true ]] || printf '%s\n' --aerc; }
 wsl_verify_command() { printf '%s\n' platforms/fedora-wsl/scripts/verify.sh; [[ "$run_dev_workflows" != true ]] || printf '%s\n' --dev-workflows; [[ "$install_latex" != true ]] || printf '%s\n' --latex; }
 
 preflight_wsl() {
@@ -203,6 +221,7 @@ apply_ocaml() { plan_command_run wsl_ocaml_command; }
 apply_containers() { plan_command_run wsl_containers_command; }
 apply_tmux() { plan_command_run wsl_tmux_command; }
 apply_ai() { local args=(); [[ "$interactive" == true ]] || args+=(--non-interactive); plan_command_run wsl_ai_command "${args[@]}"; }
+apply_email() { plan_command_run wsl_email_command; }
 apply_theme() { theme_apply_stowed "$theme"; }
 verify_wsl() { plan_command_run wsl_verify_command; }
 
@@ -218,6 +237,7 @@ plan_add nvim 'Restore LazyVim and install the Mason inventory' apply : apply_nv
 [[ "$install_containers" != true ]] || plan_add containers 'Install the optional rootless Podman profile' apply : apply_containers "$(plan_command_note wsl_containers_command)" 'platforms/fedora-wsl/scripts/install-containers.sh'
 plan_add tmux 'Install the pinned Catppuccin tmux theme' apply : apply_tmux "$(plan_command_note wsl_tmux_command)" 'common/install-tmux-theme.sh'
 [[ "$install_ai" != true ]] || plan_add ai 'Install the optional AI-assisted development profile' apply : apply_ai "$(plan_command_note wsl_ai_command)" 'common/install-ai.sh'
+[[ "$install_email" != true ]] || plan_add email 'Install aerc and its pinned Catppuccin stylesets' apply : apply_email "$(plan_command_note wsl_email_command); mail accounts are added to aerc by hand afterwards" 'platforms/fedora/scripts/install-email.sh'
 plan_add theme 'Apply the selected theme' apply : apply_theme "theme $theme" ''
 plan_add verify 'Verify WSL detection, Linux command ownership, and runtime startup' verify : verify_wsl "$(plan_command_note wsl_verify_command)" 'platforms/fedora-wsl/scripts/verify.sh'
 
@@ -271,4 +291,6 @@ install_lifecycle_commit
 # Backticks are documentation, not command substitution.
 # shellcheck disable=SC2016
 printf '\nFedora WSL setup completed. Run `exec zsh -l` for the new shell.\n'
+[[ "$install_email" != true ]] ||
+  printf 'Add your mail accounts to aerc by hand; see docs/platforms/fedora-wsl.md, "Optional email client".\n'
 install_lifecycle_rerun_hint

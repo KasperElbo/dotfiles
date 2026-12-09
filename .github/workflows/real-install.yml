@@ -147,6 +147,10 @@ jobs:
         # installed or verified end to end. It is never logged in or started
         # -- "supported" means installable and runnable.
         #
+        # --email --aerc --thunderbird is the real-installation evidence for
+        # the email profile's macOS rows: both clients are installed, and the
+        # mocha selection here is checked against them by verify-email.sh.
+        #
         # --containers is deliberately absent. The runner is a VM, so vfkit
         # has no nested virtualisation and `podman machine start` exits 1
         # however the capability is installed. config/capabilities.tsv records
@@ -159,6 +163,7 @@ jobs:
           ./install.sh --platform macos --theme mocha
           --ocaml --tailscale --defaults
           --ai --codex --firstmate --gnhf --backpass
+          --email --aerc --thunderbird
           --non-interactive
 
       - name: Verify transitioned state
@@ -167,6 +172,7 @@ jobs:
           ./platforms/macos/scripts/verify.sh --defaults
           ./common/verify-ocaml.sh
           ./common/verify-ai.sh
+          ./common/verify-email.sh
 
       # Support claims in config/capabilities.tsv and docs/platforms/macos.md rest on this
       # step, not on mocked tests: every advertised AI command must resolve
@@ -285,7 +291,8 @@ jobs:
           # above does not select it, for the reason given there, so a rerun
           # that installed it would be reapplying a machine nobody asked for.
           for expected in ocaml:true containers:false tailscale:true \
-            ai:true codex:true firstmate:true gnhf:true backpass:true; do
+            ai:true codex:true firstmate:true gnhf:true backpass:true \
+            email:true aerc:true thunderbird:true; do
             case ",$selection," in
               *",$expected,"*) ;;
               *) printf '::error::remembered selection dropped %s: %s\n' "$expected" "$selection"; exit 1 ;;
@@ -295,6 +302,7 @@ jobs:
           ./platforms/macos/scripts/verify.sh --defaults
           ./common/verify-ocaml.sh
           ./common/verify-ai.sh
+          ./common/verify-email.sh
 
       - name: Record evidence boundary
         if: always()

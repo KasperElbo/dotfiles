@@ -72,8 +72,9 @@ TRANSIENT_FLAGS = {
 # there, and its arm must really die: listing it here is what keeps a
 # deliberate rejection from reading as acceptance.
 REJECTED_FLAGS = {
-    # Tailscale runs on the Windows host, not inside the WSL distribution.
-    "fedora-wsl": {"--tailscale", "--no-tailscale"},
+    # Tailscale runs on the Windows host, not inside the WSL distribution, and
+    # so does a graphical mail client: the email profile offers aerc only.
+    "fedora-wsl": {"--tailscale", "--no-tailscale", "--thunderbird", "--no-thunderbird"},
     # TeX is externally managed on macOS; the installer owns no distribution.
     "macos": {"--latex", "--no-latex"},
 }

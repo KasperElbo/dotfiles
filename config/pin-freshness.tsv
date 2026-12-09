@@ -2,6 +2,8 @@ source	probe	target	pin_file	pin_key	note
 catppuccin-tmux	git-tags	https://github.com/catppuccin/tmux.git	common/install-tmux-theme.sh	version	-
 catppuccin-kde	git-tags	https://github.com/catppuccin/kde.git	platforms/fedora/scripts/install-kde-theme.sh	version	-
 catppuccin-bat-themes	git-head	https://github.com/catppuccin/bat.git	platforms/parrot-ctf/scripts/install-terminal.sh	bat_theme_commit	Pinned to a commit on the default branch rather than a tag, so the probe compares against that branch tip.
+catppuccin-aerc	git-head	https://github.com/catppuccin/aerc.git	common/lib/email.sh	EMAIL_AERC_THEME_COMMIT	Pinned to a commit on the default branch rather than a tag (upstream publishes none), so the probe compares against that branch tip.
+catppuccin-thunderbird	git-head	https://github.com/catppuccin/thunderbird.git	common/lib/email.sh	EMAIL_THUNDERBIRD_THEME_COMMIT	Pinned to a commit on the default branch rather than a tag (upstream publishes none), so the probe compares against that branch tip.
 hack-nerd-font	git-tags	https://github.com/ryanoasis/nerd-fonts.git	platforms/parrot-ctf/scripts/install-terminal.sh	font_version	-
 ghost-pepper-release	git-tags	https://github.com/matthartman/ghost-pepper.git	platforms/macos/lib/dictation.sh	DICTATION_GHOST_PEPPER_VERSION	-
 handy-release	git-tags	https://github.com/cjpais/Handy.git	platforms/fedora/lib/dictation.sh	DICTATION_HANDY_VERSION	-

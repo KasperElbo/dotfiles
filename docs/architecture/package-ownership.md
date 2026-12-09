@@ -40,6 +40,7 @@ unsupported on a platform install nothing there and are omitted.
 
 | Capability | Selected by | Provider | Packages |
 |---|---|---|---|
+| `aerc` | `--aerc` | `dnf` | `aerc` |
 | `ai` | `--ai` | `mise` | `claude-code` `herdr` |
 | `backpass` | `--backpass` | `mise-npm` | `acpx` `backpass` `lavish-axi` |
 | `base` | always | `dnf+terra` | `ShellCheck` `bat` `curl` `eza` `fd-find` `firewalld` `fzf` `gh` `ghostty` `git` `git-delta` `gnupg2` `jq` `libicu` `mise` `neovim` `openssh-clients` `ripgrep` `shadow-utils` `sqlite` `sqlite-devel` `starship` `stow` `tmux` `unzip` `wl-clipboard` `xdg-utils` `zoxide` `zsh` `zsh-autosuggestions` `zsh-syntax-highlighting` |
@@ -57,6 +58,7 @@ unsupported on a platform install nothing there and are omitted.
 | `ocaml` | `--ocaml` | `dnf+opam` | `bubblewrap` `bzip2` `gcc` `gcc-c++` `m4` `make` `opam` `patch` `pkgconf-pkg-config` |
 | `sway` | `--sway` | `dnf` | `blueman` `brightnessctl` `cliphist` `dex-autostart` `fuzzel` `grim` `libnotify` `lxqt-policykit` `mako` `nm-connection-editor` `pavucontrol` `playerctl` `slurp` `swappy` `sway` `sway-systemd` `swaybg` `swayidle` `swaylock` `waybar` `wireplumber` `xdg-desktop-portal-gtk` `xdg-desktop-portal-wlr` |
 | `tailscale` | `--tailscale` | `dnf-tailscale` | `tailscale` |
+| `thunderbird` | `--thunderbird` | `dnf` | `thunderbird` |
 | `vm-guest` | `--vm-guest` | `dnf` | `qemu-guest-agent` `spice-vdagent` `xclip` |
 | `vm-host` | `--vm-host` | `dnf` | `edk2-ovmf` `libvirt-client` `libvirt-daemon-config-network` `libvirt-daemon-driver-qemu` `qemu-img` `qemu-kvm` `spice-gtk` `spice-server` `swtpm` `swtpm-tools` `virt-install` `virt-manager` `virt-viewer` |
 
@@ -64,6 +66,7 @@ unsupported on a platform install nothing there and are omitted.
 
 | Capability | Selected by | Provider | Packages |
 |---|---|---|---|
+| `aerc` | `--aerc` | `dnf` | `aerc` |
 | `ai` | `--ai` | `mise` | `claude-code` `herdr` |
 | `backpass` | `--backpass` | `mise-npm` | `acpx` `backpass` `lavish-axi` |
 | `base` | always | `dnf+upstream` | `ShellCheck` `bat` `bzip2` `curl` `eza` `fd-find` `fzf` `gawk` `gcc` `gcc-c++` `gh` `git` `git-delta` `gzip` `jq` `libicu` `make` `mise` `neovim` `openssh-clients` `procps-ng` `ripgrep` `shadow-utils` `sqlite` `sqlite-devel` `starship` `stow` `tar` `tmux` `unzip` `zoxide` `zsh` `zsh-autosuggestions` `zsh-syntax-highlighting` |
@@ -79,6 +82,7 @@ unsupported on a platform install nothing there and are omitted.
 
 | Capability | Selected by | Provider | Packages |
 |---|---|---|---|
+| `aerc` | `--aerc` | `homebrew` | `aerc` |
 | `aerospace` | `--aerospace` | `homebrew-cask` | `aerospace` |
 | `ai` | `--ai` | `mise` | `claude-code` `herdr` |
 | `backpass` | `--backpass` | `mise-npm` | `acpx` `backpass` `lavish-axi` |
@@ -91,6 +95,7 @@ unsupported on a platform install nothing there and are omitted.
 | `gnhf` | `--gnhf` | `mise-npm` | `gnhf` |
 | `ocaml` | `--ocaml` | `homebrew+opam` | `gmp` `opam` `pkg-config` |
 | `tailscale` | `--tailscale` | `homebrew-cask` | `tailscale-app` |
+| `thunderbird` | `--thunderbird` | `homebrew-cask` | `thunderbird` |
 
 ### Parrot Security Edition CTF guest
 

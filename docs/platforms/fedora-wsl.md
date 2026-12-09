@@ -597,6 +597,41 @@ commits will sign locally but still show as unverified there. In short:
 | `ssh.exe` | Git authentication — clone/fetch/pull/push |
 | `op-ssh-sign-wsl.exe` | Git commit/tag signing |
 
+## Optional email client
+
+```bash
+./install.sh --platform fedora-wsl --email --aerc
+```
+
+The email profile installs [aerc](https://aerc-mail.org/), the terminal mail
+client, from Fedora's repositories, with its configuration in
+`aerc/.config/aerc/aerc.conf` and the Catppuccin flavour of the rest of the
+machine. Thunderbird, the profile's graphical client on Fedora and macOS, is
+not offered here: a graphical mail client belongs on the Windows host, and
+`--thunderbird` is refused as unsupported rather than ignored.
+
+- `--email` needs `--aerc`, and `--aerc` (or `--no-aerc`) needs `--email`;
+  either alone is a usage error (exit 2).
+- A rerun keeps the recorded selection. `--no-email` turns the profile off and
+  uninstalls nothing, the way every optional profile here does.
+- The flavour follows `theme`. The installer fetches the four pinned upstream
+  stylesets from [catppuccin/aerc](https://github.com/catppuccin/aerc) into
+  `~/.local/share/dotfiles/email/aerc/` (`catppuccin-aerc` in
+  `config/network-sources.tsv`), and every `theme <flavour>` copies the
+  matching one to `~/.config/dotfiles/aerc-styleset`, the styleset
+  `aerc.conf` names. A running aerc applies a switch on `:reload`; a new one
+  starts in it.
+
+**Accounts are a manual step.** This repository ships client configuration
+and theming only, never an account, address, password or OAuth token. On
+first start aerc opens its new-account wizard, which writes
+`~/.config/aerc/accounts.conf` on this machine; that file stays out of Git.
+
+`./platforms/fedora-wsl/scripts/verify.sh` runs `common/verify-email.sh` when
+the profile is selected: aerc is installed, its configuration is the tracked
+one, the pinned stylesets match their digests, and aerc is themed with the
+flavour in `~/.config/dotfiles/theme`.
+
 ## Validation
 
 The normal installer verifies `command -v` ownership and starts representative

@@ -180,7 +180,8 @@ authoritative for what. The usual starting points:
   [hardening](docs/profiles/hardening.md),
   [desktop tools](docs/profiles/desktop-tools.md),
   [dictation](docs/profiles/dictation.md),
-  [Tailscale](docs/profiles/tailscale.md), [AI toolchain](docs/profiles/ai.md)
+  [Tailscale](docs/profiles/tailscale.md), [AI toolchain](docs/profiles/ai.md),
+  [email](docs/profiles/email.md)
 - **Daily workflows** — [shell](docs/workflows/shell.md),
   [terminal](docs/workflows/terminal.md), [theming](docs/workflows/theming.md),
   [Git](docs/workflows/git.md), [editor](docs/workflows/editor.md),

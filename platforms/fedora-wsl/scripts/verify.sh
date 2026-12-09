@@ -619,6 +619,9 @@ verify_optional_capability "Containers (Podman)" fedora-wsl containers \
   "$DOTFILES_ROOT/platforms/fedora-wsl/scripts/verify-containers.sh" \
   --skip-smoke-test
 
+verify_optional_capability "Email (aerc)" fedora-wsl email \
+  "$DOTFILES_ROOT/common/verify-email.sh"
+
 if [[ "$run_dev_workflows" == "true" ]]; then
   section "Development workflow smoke tests"
   if "$DOTFILES_ROOT/scripts/test-dev-workflows.sh" --all; then

@@ -10,7 +10,9 @@ reproducibility, are described in [supply-chain.md](supply-chain.md).
 
 | Source | Component | Owner | Kind | Privilege | Requested | Resolved | Integrity | Checked before use | Cadence |
 |---|---|---|---|---|---|---|---|---|---|
+| `catppuccin-aerc` | Catppuccin aerc stylesets for the email profile | Catppuccin | `file` | `user` | `3580c723ee071e512d5e41bf88cea837b4f23746` | commit+sha256 | `sha256-pinned` | yes: pinned SHA-256 | manual-bump |
 | `catppuccin-bat-themes` | Catppuccin bat/delta syntax themes | Catppuccin | `file` | `user` | `6810349b28055dce54076712fc05fc68da4b8ec0` | commit+sha256 | `sha256-pinned` | yes: pinned SHA-256 | manual-bump |
+| `catppuccin-thunderbird` | Catppuccin Thunderbird theme add-ons for the email profile | Catppuccin | `file` | `user` | `575ab278460137dba10c1a23d00af0bc583fe509` | commit+sha256 | `sha256-pinned` | yes: pinned SHA-256 | manual-bump |
 | `ghost-pepper-release` | Ghost Pepper dictation application disk image | matthartman | `archive` | `user` | `pinned release + sha256` | release tag + sha256 | `sha256-pinned` | yes: pinned SHA-256 | manual-bump |
 | `gitleaks-release` | Secret-scanning gate: the gitleaks binary ./scripts/scan-secrets.sh runs | gitleaks | `archive` | `user` | `pinned release + per-platform sha256` | release tag + sha256 | `sha256-pinned` | yes: pinned SHA-256 | manual-bump |
 | `hack-nerd-font` | Hack Nerd Font release archive | Nerd Fonts | `archive` | `user` | `pinned release + sha256` | release tag + sha256 | `sha256-pinned` | yes: pinned SHA-256 | manual-bump |
@@ -101,8 +103,10 @@ it runs under the minimal installer environment of `common/lib/fetch.sh`.
 
 | Source | URL | Rollback | Consumers |
 |---|---|---|---|
+| `catppuccin-aerc` | `https://raw.githubusercontent.com/catppuccin/aerc/%s/dist/catppuccin-%s` | restore the previous EMAIL_AERC_THEME_COMMIT and digests in common/lib/email.sh, then rerun with --email --aerc | `common/install-email.sh` `common/lib/email.sh` `platforms/fedora/scripts/install-email.sh` `platforms/macos/scripts/install-email.sh` `platforms/fedora/install.sh` `platforms/fedora-wsl/install.sh` `platforms/macos/install.sh` |
 | `catppuccin-bat-themes` | `https://raw.githubusercontent.com/catppuccin/bat/${bat_theme_commit}/themes/${encoded_name}` | restore the previous commit and digests | `platforms/parrot-ctf/scripts/install-terminal.sh` |
 | `catppuccin-kde` | `https://github.com/catppuccin/kde.git` | reinstall the previous tag | `platforms/fedora/scripts/install-kde-theme.sh` |
+| `catppuccin-thunderbird` | `https://raw.githubusercontent.com/catppuccin/thunderbird/%s/themes/%s/%s-mauve.xpi` | restore the previous EMAIL_THUNDERBIRD_THEME_COMMIT and digests in common/lib/email.sh, then rerun with --email --thunderbird | `common/install-email.sh` `common/lib/email.sh` `platforms/fedora/scripts/install-email.sh` `platforms/macos/scripts/install-email.sh` `platforms/fedora/install.sh` `platforms/macos/install.sh` |
 | `catppuccin-tmux` | `https://github.com/catppuccin/tmux.git` | git checkout the previous tag | `common/install-tmux-theme.sh` |
 | `distribution-gpg-keys` | `https://mirrors.fedoraproject.org` | sudo dnf remove distribution-gpg-keys | `platforms/fedora/lib/fedora.sh` `platforms/fedora/scripts/install-asus-hardware.sh` `platforms/fedora/scripts/install-desktop-tools.sh` |
 | `dotfiles-repository` | `https://github.com/KasperElbo/dotfiles.git` | git checkout the previous commit | `.github/workflows/real-install.yml` |
