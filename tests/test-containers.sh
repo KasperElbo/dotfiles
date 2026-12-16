@@ -55,11 +55,14 @@ assert_no_temporary_files() {
 }
 
 # A real Unix socket, so the verifier's -S test is answered by the filesystem.
+# Bound by its name from inside its directory: a socket address holds about a
+# hundred bytes, and macOS's temporary directory alone takes half of them.
 make_socket() {
   python3 -c '
-import socket, sys
+import os, socket, sys
+os.chdir(os.path.dirname(sys.argv[1]))
 s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-s.bind(sys.argv[1])
+s.bind(os.path.basename(sys.argv[1]))
 ' "$1"
 }
 

@@ -68,7 +68,7 @@ fedora_retired_stow_links() {
     target_path="$HOME/$relative_path"
 
     [[ -L "$target_path" ]] || continue
-    resolved_target="$(realpath -m "$target_path")"
+    resolved_target="$(resolve_path_allowing_missing "$target_path")"
     for retired_prefix in "${retired_prefixes[@]}"; do
       if [[ "$resolved_target" == "${canonical_root%/}/$retired_prefix"* ]]; then
         printf '%s\n' "$target_path"

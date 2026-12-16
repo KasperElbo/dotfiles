@@ -91,8 +91,10 @@ PY
 # proves the reported command itself on a Mac.
 help_root="$test_root/help-fixture"
 help_capture="$test_root/help-route"
-mkdir -p "$help_root/scripts" "$help_root/bin"
+mkdir -p "$help_root/scripts" "$help_root/bin" "$help_root/common/lib"
 cp "$repo_root/install.sh" "$help_root/install.sh"
+# Sourced to choose the real installer's interpreter.
+cp "$repo_root/common/lib/modern-bash.sh" "$help_root/common/lib/modern-bash.sh"
 for route in bootstrap-macos install-main; do
   cat >"$help_root/scripts/$route.sh" <<EOF_FIXTURE
 #!/bin/bash

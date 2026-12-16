@@ -544,7 +544,7 @@ run_verifier() {
 with_state_value() {
   local key="$1" value="$2"
   cp "$state_file" "$state_file.original"
-  sed -i "s|^$key=.*|$key=$value|" "$state_file"
+  test_sed_in_place "s|^$key=.*|$key=$value|" "$state_file"
 }
 
 restore_state() {
@@ -710,7 +710,7 @@ printf 'PASS: an absent Sway session is unobserved rather than a false failure\n
 # bound. The case above only replaces the command text, which a substring
 # search does catch, so it could not tell the two predicates apart.
 cp "$verify_sway_config" "$verify_sway_config.pristine"
-sed -i 's/^bindsym \$mod+o exec pkill/# bindsym $mod+o exec pkill/' \
+test_sed_in_place 's/^bindsym \$mod+o exec pkill/# bindsym $mod+o exec pkill/' \
   "$verify_sway_config"
 assert_file_contains "$verify_sway_config" '# bindsym $mod+o exec pkill -USR2 -x handy'
 run_verifier
@@ -722,7 +722,7 @@ printf 'PASS: a commented-out dictation binding fails verification\n'
 # Sway config, so a check that rejected it would trade the false pass above for
 # a false failure.
 cp "$verify_sway_config.pristine" "$verify_sway_config"
-sed -i 's/^bindsym \$mod+o exec pkill/  bindsym $mod+o exec pkill/' \
+test_sed_in_place 's/^bindsym \$mod+o exec pkill/  bindsym $mod+o exec pkill/' \
   "$verify_sway_config"
 run_verifier
 assert_success
@@ -788,7 +788,7 @@ printf 'PASS: the same key bound inside another mode leaves the toggle alone\n'
 
 # The other direction: a machine that moved the binding into local.conf and
 # out of the tracked file still dictates, and must verify.
-sed -i 's/^bindsym \$mod+o exec pkill/# bindsym $mod+o exec pkill/' \
+test_sed_in_place 's/^bindsym \$mod+o exec pkill/# bindsym $mod+o exec pkill/' \
   "$verify_sway_config"
 printf 'bindsym $mod+o exec pkill -USR2 -x handy\n' >"$sway_local"
 run_verifier
@@ -804,7 +804,7 @@ assert_contains "$TEST_OUTPUT" 'no live dictation binding'
 rm -f -- "$sway_local"
 cp "$verify_sway_config.pristine" "$verify_sway_config"
 
-sed -i 's/pkill -USR2 -x handy/true/' "$verify_sway_config"
+test_sed_in_place 's/pkill -USR2 -x handy/true/' "$verify_sway_config"
 run_verifier
 assert_failure
 assert_contains "$TEST_OUTPUT" 'no live dictation binding'

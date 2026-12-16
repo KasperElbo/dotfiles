@@ -133,7 +133,8 @@ info "Updating $wsl_conf_file: [interop] enabled=true, appendWindowsPath=false"
 # rest of this script keeps for the file's other sections.
 file_mode="0644"
 if [[ -e "$wsl_conf_file" ]]; then
-  existing_mode="$(stat -c '%a' -- "$wsl_conf_file" 2>/dev/null || true)"
+  existing_mode="$(stat -c '%a' -- "$wsl_conf_file" 2>/dev/null ||
+    stat -f '%Lp' -- "$wsl_conf_file" 2>/dev/null || true)"
   if [[ "$existing_mode" =~ ^[0-7]+$ ]]; then
     printf -v file_mode '%04o' "$((8#$existing_mode))"
   fi

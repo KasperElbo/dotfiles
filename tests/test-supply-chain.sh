@@ -32,7 +32,7 @@ plan_tree="$test_root/plan-tree"
 mkdir -p "$plan_tree"
 tar -C "$repo_root" --exclude=.git --exclude=.claude -cf - . |
   tar -C "$plan_tree" -xf -
-sed -i '/plan_add ai /s/$/  # keep in step order/' \
+test_sed_in_place '/plan_add ai /s/$/  # keep in step order/' \
   "$plan_tree/platforms/fedora/install.sh"
 run_capture python3 "$repo_root/scripts/validate-plan-network.py" --root "$plan_tree"
 assert_failure
@@ -460,7 +460,7 @@ printf "PASS: a tap is covered only by the source that is that tap\n"
 # And the tap this repository does use fails without its own row, so the cases
 # above fail for the tap rather than for any `tap` line being rejected.
 # It lives in AeroSpace's own Brewfile, since that capability is optional.
-sed -i '/network-source: homebrew-tap-nikitabobko/d' \
+test_sed_in_place '/network-source: homebrew-tap-nikitabobko/d' \
   "$fixture_repo/platforms/macos/aerospace/Brewfile"
 if lint_output="$(lint_fixture)"; then
   printf 'The linter accepted the tap without its annotation.\n' >&2
@@ -497,7 +497,7 @@ printf 'PASS: an unregistered Mason registry fails the linter\n'
 # to read the repository it names. Repointing one of the two declared
 # registries keeps its annotation and must still be refused, which is the case
 # that matters: a repoint is a one-word edit.
-sed -i 's|"github:Crashdummyy/mason-registry"|"github:rogueowner/mason-registry"|' \
+test_sed_in_place 's|"github:Crashdummyy/mason-registry"|"github:rogueowner/mason-registry"|' \
   "$fixture_repo/common/bootstrap-mason.lua"
 if lint_output="$(lint_fixture)"; then
   printf "The linter let a registry's annotation cover a different one.\n" >&2
@@ -511,7 +511,7 @@ printf 'PASS: a package registry is covered only by the source that is that repo
 
 # And losing the row leaves the declaration behind, which is the direction
 # that made the tracked inventory quietly wrong.
-sed -i '/^mason-registry-crashdummyy\t/d' "$fixture_repo/config/network-sources.tsv"
+test_sed_in_place '/^mason-registry-crashdummyy\t/d' "$fixture_repo/config/network-sources.tsv"
 if lint_output="$(lint_fixture)"; then
   printf 'The linter accepted a declaration whose registry row was deleted.\n' >&2
   exit 1
@@ -541,7 +541,7 @@ printf 'PASS: an argv-form curl download fails the linter\n'
 # runs what comes back, so the repository is a trust root and the module is
 # code. The CI job that installs PSScriptAnalyzer carried its annotation with
 # no pattern holding it there, so deleting the annotation changed nothing.
-sed -i '/network-source: psscriptanalyzer/d' "$fixture_repo/.github/workflows/validate.yml"
+test_sed_in_place '/network-source: psscriptanalyzer/d' "$fixture_repo/.github/workflows/validate.yml"
 if lint_output="$(lint_fixture)"; then
   printf 'The linter accepted an Install-Module with its annotation removed.\n' >&2
   exit 1
@@ -601,7 +601,7 @@ printf 'PASS: an unregistered Scoop bucket fails the linter\n'
 # alone would let any of them cover the others. Repointing a declared bucket
 # while keeping its annotation is the edit that matters, and it is a URL
 # rather than a whole construct.
-sed -i "s|https://github.com/amanthanvi/scoop-noctty|https://github.com/attacker/scoop-noctty|" \
+test_sed_in_place "s|https://github.com/amanthanvi/scoop-noctty|https://github.com/attacker/scoop-noctty|" \
   "$fixture_repo/platforms/windows/manifest.psd1"
 if lint_output="$(lint_fixture)"; then
   printf 'The linter accepted a repointed Scoop bucket.\n' >&2
@@ -705,7 +705,7 @@ for annotated in platforms/fedora/lib/tailscale.sh:tailscale-repo:dnf-addrepo \
   nvim-lazyvim/.config/nvim/lua/config/lazy.lua:lazy-nvim:git-remote \
   .github/workflows/real-install.yml:parrot-boundary-image:container-image; do
   IFS=: read -r annotated_file annotated_id annotated_label <<<"$annotated"
-  sed -i "/network-source: $annotated_id\$/d" "$fixture_repo/$annotated_file"
+  test_sed_in_place "/network-source: $annotated_id\$/d" "$fixture_repo/$annotated_file"
   if lint_output="$(lint_fixture)"; then
     printf 'The linter accepted %s without its annotation.\n' \
       "$annotated_file" >&2
@@ -1389,13 +1389,13 @@ run_fetch() {
 destination="$test_root/payload"
 run_fetch ok "$destination" >/dev/null
 assert_path_exists "$destination"
-assert_eq 600 "$(stat -c '%a' "$destination")" 'staged file mode'
-assert_eq 1 "$(wc -l <"$attempt_log")" 'a successful fetch retried unnecessarily'
+assert_eq 600 "$(test_file_mode "$destination")" 'staged file mode'
+assert_eq 1 "$(wc -l <"$attempt_log" | tr -d ' ')" 'a successful fetch retried unnecessarily'
 printf 'PASS: a successful bounded fetch runs once and stages a mode-0600 file\n'
 
 run_fetch recover "$destination" >/dev/null
 assert_path_exists "$destination"
-assert_eq 2 "$(wc -l <"$attempt_log")" 'transient recovery attempt count'
+assert_eq 2 "$(wc -l <"$attempt_log" | tr -d ' ')" 'transient recovery attempt count'
 printf 'PASS: a transient failure retries within the bounded attempt budget\n'
 
 if fetch_output="$(run_fetch fail "$destination" 2>&1)"; then
@@ -1403,7 +1403,7 @@ if fetch_output="$(run_fetch fail "$destination" 2>&1)"; then
   exit 1
 fi
 assert_contains "$fetch_output" 'Giving up on the payload after 3 attempt(s)'
-assert_eq 3 "$(wc -l <"$attempt_log")" 'permanent failure attempt count'
+assert_eq 3 "$(wc -l <"$attempt_log" | tr -d ' ')" 'permanent failure attempt count'
 assert_path_missing "$destination"
 printf 'PASS: a permanent fetch failure exits clearly after a bounded budget\n'
 
@@ -1836,7 +1836,7 @@ ai_installer=common/install-ai.sh
 # The acceptance case: a new staged install from a host nothing registers.
 printf '%s\n' 'install_staged_script X "https://unregistered.example.invalid/i.sh" "$HOME/.local/bin/x"' \
   >>"$fixture_repo/$ai_installer"
-appended_line="$(wc -l <"$fixture_repo/$ai_installer")"
+appended_line="$(wc -l <"$fixture_repo/$ai_installer" | tr -d ' ')"
 if lint_output="$(lint_fixture)"; then
   printf 'The linter accepted an unregistered install_staged_script source.\n' >&2
   exit 1
@@ -1849,7 +1849,7 @@ printf 'PASS: an unregistered install_staged_script call fails the linter, namin
 
 # The shape that got through: the real call, its annotation naming a source
 # that does not exist.
-sed -i 's/# network-source: no-mistakes-installer$/# network-source: bogus-source/' \
+test_sed_in_place 's/# network-source: no-mistakes-installer$/# network-source: bogus-source/' \
   "$fixture_repo/$ai_installer"
 staged_call_line="$(grep -n 'install_staged_script "No Mistakes"' "$fixture_repo/$ai_installer" | cut -d: -f1)"
 [[ -n "$staged_call_line" ]] ||
@@ -1866,7 +1866,7 @@ printf 'PASS: an install_staged_script call under an unknown source id fails the
 
 # The URL is a shell assignment far above the call, so the call names no host.
 # Repointing it keeps every annotation in place, and must still be refused.
-sed -i 's|https://kunchenguid.github.io/treehouse/install.sh|https://attacker.example.invalid/install.sh|' \
+test_sed_in_place 's|https://kunchenguid.github.io/treehouse/install.sh|https://attacker.example.invalid/install.sh|' \
   "$fixture_repo/$ai_installer"
 if lint_output="$(lint_fixture)"; then
   printf 'The linter accepted a repointed installer URL.\n' >&2
@@ -1908,7 +1908,7 @@ for annotated in common/install-ai.sh:treehouse-installer:install_staged_script 
   platforms/windows/install.ps1:scoop-installer:powershell-url-assignment \
   common/lib/preflight.sh:caller-provided:fetch_host_reachable; do
   IFS=: read -r annotated_file annotated_id annotated_label <<<"$annotated"
-  sed -i "/network-source: $annotated_id\$/d" "$fixture_repo/$annotated_file"
+  test_sed_in_place "/network-source: $annotated_id\$/d" "$fixture_repo/$annotated_file"
   if lint_output="$(lint_fixture)"; then
     printf 'The linter accepted %s without its %s annotation.\n' \
       "$annotated_file" "$annotated_id" >&2
@@ -1931,7 +1931,7 @@ windows_installer=platforms/windows/install.ps1
 # The obvious one: a new URL nothing registers.
 printf '%s\n' "\$WidgetInstallerUrl = 'https://unregistered.example.invalid/install.ps1'" \
   >>"$fixture_repo/$windows_installer"
-appended_line="$(wc -l <"$fixture_repo/$windows_installer")"
+appended_line="$(wc -l <"$fixture_repo/$windows_installer" | tr -d ' ')"
 if lint_output="$(lint_fixture)"; then
   printf 'The linter accepted an unregistered PowerShell URL assignment.\n' >&2
   exit 1
@@ -1945,7 +1945,7 @@ printf 'PASS: an unregistered PowerShell URL assignment fails the linter, naming
 # The shape that got through: the pinned Scoop installer repointed under its
 # own annotations. The download line fetches `$installerUrl` and names no host,
 # so only the assignment can tell the new host from the registered one.
-sed -i 's|https://raw.githubusercontent.com/ScoopInstaller/Install/{0}/install.ps1|https://attacker.example.invalid/{0}/install.ps1|' \
+test_sed_in_place 's|https://raw.githubusercontent.com/ScoopInstaller/Install/{0}/install.ps1|https://attacker.example.invalid/{0}/install.ps1|' \
   "$fixture_repo/$windows_installer"
 ! git -C "$fixture_repo" diff --quiet -- "$windows_installer" ||
   _test_die "the Scoop installer URL this case repoints is gone from $windows_installer"
@@ -1969,7 +1969,7 @@ preflight_lib=common/lib/preflight.sh
 # The obvious one: a probe of a host nothing registers.
 printf '%s\n' 'fetch_host_reachable "https://unregistered.example.invalid/"' \
   >>"$fixture_repo/$preflight_lib"
-appended_line="$(wc -l <"$fixture_repo/$preflight_lib")"
+appended_line="$(wc -l <"$fixture_repo/$preflight_lib" | tr -d ' ')"
 if lint_output="$(lint_fixture)"; then
   printf 'The linter accepted an unregistered fetch_host_reachable probe.\n' >&2
   exit 1
@@ -1986,7 +1986,7 @@ cat >>"$fixture_repo/$preflight_lib" <<'EOF'
 # network-source: mise-release
 fetch_host_reachable "https://attacker.example.invalid/"
 EOF
-appended_line="$(wc -l <"$fixture_repo/$preflight_lib")"
+appended_line="$(wc -l <"$fixture_repo/$preflight_lib" | tr -d ' ')"
 if lint_output="$(lint_fixture)"; then
   printf 'The linter accepted a fetch_host_reachable probe under a borrowed annotation.\n' >&2
   exit 1

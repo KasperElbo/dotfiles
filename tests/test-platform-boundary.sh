@@ -127,7 +127,7 @@ if grep -Eq '^(sway|waybar|nvim-wsl|interop)$' "$stow_log"; then
   exit 1
 fi
 macos_hooks="$(
-  find "$repo_root/platforms/macos/stow/theme-hooks" -name '*.sh' -printf '%f\n' | sort
+  find "$repo_root/platforms/macos/stow/theme-hooks" -name '*.sh' -exec basename {} \; | sort
 )"
 [[ "$macos_hooks" == "macos.sh" ]] || {
   printf 'The macOS theme-hooks package holds more than its own hook:\n%s\n' \

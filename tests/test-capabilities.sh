@@ -2,13 +2,14 @@
 set -euo pipefail
 
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-# shellcheck source=lib/source-code.sh
-source "$repo_root/tests/lib/source-code.sh"
+# shellcheck source=lib/test.sh
+source "$repo_root/tests/lib/test.sh"
 python3 "$repo_root/scripts/validate-capabilities.py"
 python3 "$repo_root/scripts/render-capability-matrix.py" --check
 
 fixture="$(mktemp)"
-trap 'rm -rf -- "$fixture" "$fixture".*' EXIT
+remove_fixtures() { rm -rf -- "$fixture" "$fixture".*; }
+test_install_cleanup_trap remove_fixtures
 cp "$repo_root/config/capabilities.tsv" "$fixture"
 duplicate_row="$(sed -n '2p' "$fixture")"
 printf '%s\n' "$duplicate_row" >>"$fixture"
@@ -362,7 +363,7 @@ printf 'PASS: a Stow append behind a declaration keyword is still read\n'
 mkdir -p "$fixture.commented"
 tar -C "$repo_root" --exclude=.git --exclude=.claude -cf - . |
   tar -C "$fixture.commented" -xf -
-sed -i 's/^  ripgrep$/  # ripgrep/' \
+test_sed_in_place 's/^  ripgrep$/  # ripgrep/' \
   "$fixture.commented/platforms/fedora/scripts/install-system.sh"
 if python3 "$fixture.commented/scripts/validate-capabilities.py" \
   2>"$fixture.commented.log"; then
@@ -513,21 +514,21 @@ expect_scratch_rejected() {
 # A verifier must check the theme, Mason and tmux components its Stow packages
 # rely on.
 new_scratch components
-sed -i '/^section "Theme"$/,/^section "Neovim tooling"$/{/^section "Neovim tooling"$/!d}' \
+test_sed_in_place '/^section "Theme"$/,/^section "Neovim tooling"$/{/^section "Neovim tooling"$/!d;}' \
   "$scratch/platforms/macos/scripts/verify.sh"
 expect_scratch_rejected 'a verifier without its theme section is rejected' \
   "macos/base: Stow package 'starship' relies on theme, but platforms/macos/scripts/verify.sh never checks it"
 
 # A verifier reads its packages from the manifest, never a copy of it.
 new_scratch package-array
-sed -i 's/^for capability in base vm-guest; do$/packages=(bat curl)\n&/' \
+test_sed_in_place 's/^for capability in base vm-guest; do$/packages=(bat curl)\n&/' \
   "$scratch/platforms/parrot-ctf/scripts/verify.sh"
 expect_scratch_rejected 'a verifier with a literal package list is rejected' \
   'platforms/parrot-ctf/scripts/verify.sh: verifier keeps its own packages=(...) list (bat curl)'
 
 # A verifier, and a verifier it runs, report through the shared library.
 new_scratch library
-sed -i '/common\/lib\/verify\.sh"$/d' "$scratch/platforms/fedora/scripts/verify-vm-host.sh"
+test_sed_in_place '/common\/lib\/verify\.sh"$/d' "$scratch/platforms/fedora/scripts/verify-vm-host.sh"
 expect_scratch_rejected 'a verifier that does not source the library is rejected' \
   'platforms/fedora/scripts/verify-vm-host.sh: verifier does not source common/lib/verify.sh'
 
@@ -535,14 +536,14 @@ expect_scratch_rejected 'a verifier that does not source the library is rejected
 # job runs the dev-workflows verifier inside its integration script and the
 # macOS job runs it as a step; with both gone nothing proves it.
 new_scratch real-install
-sed -i '/test-dev-workflows\.sh/d' "$scratch/.github/workflows/real-install.yml"
+test_sed_in_place '/test-dev-workflows\.sh/d' "$scratch/.github/workflows/real-install.yml"
 python3 "$scratch/scripts/validate-capabilities.py"
-sed -i '/test-dev-workflows\.sh/d' "$scratch/tests/integration/fedora-clean-install.sh"
+test_sed_in_place '/test-dev-workflows\.sh/d' "$scratch/tests/integration/fedora-clean-install.sh"
 expect_scratch_rejected 'a verifier no real installation runs is rejected' \
   'dev-workflows: verifier scripts/test-dev-workflows.sh is not run by .github/workflows/real-install.yml'
 
 new_scratch mocked-suite
-sed -i '/verify-desktop-tools\.sh/d' "$scratch/tests/test-desktop-tools.sh"
+test_sed_in_place '/verify-desktop-tools\.sh/d' "$scratch/tests/test-desktop-tools.sh"
 expect_scratch_rejected 'a mocked verifier its suite never runs is rejected' \
   'desktop-tools: tests/test-desktop-tools.sh is recorded as the CI evidence for platforms/fedora/scripts/verify-desktop-tools.sh but never runs it'
 
@@ -551,13 +552,13 @@ expect_scratch_rejected 'a mocked verifier its suite never runs is rejected' \
 # rule above says nothing about them: what has to be true is that some
 # ./install.sh invocation actually *selects* them.
 new_scratch selection-fedora
-sed -i 's/--kde --sway --no-latex/--no-kde --no-latex/g' \
+test_sed_in_place 's/--kde --sway --no-latex/--no-kde --no-latex/g' \
   "$scratch/tests/integration/fedora-clean-install.sh"
 expect_scratch_rejected 'a Fedora capability the integration script stops selecting is rejected' \
   'fedora/sway: no ./install.sh invocation in .github/workflows/real-install.yml, or in a script it runs, passes --sway'
 
 new_scratch selection-macos
-sed -i 's/--ocaml --tailscale --defaults/--ocaml --no-tailscale --defaults/' \
+test_sed_in_place 's/--ocaml --tailscale --defaults/--ocaml --no-tailscale --defaults/' \
   "$scratch/.github/workflows/real-install.yml"
 expect_scratch_rejected 'a macOS capability the workflow stops selecting is rejected' \
   'macos/tailscale: no ./install.sh invocation in .github/workflows/real-install.yml, or in a script it runs, passes --tailscale'
@@ -565,13 +566,14 @@ expect_scratch_rejected 'a macOS capability the workflow stops selecting is reje
 # The escape hatch is a registry value, not silence. Deleting the recorded
 # reason puts the capability straight back under the rule.
 new_scratch selection-exclusion
-sed -i 's/\texcluded:[^\t]*$/\t-/' "$scratch/config/capabilities.tsv"
+# $'' so the tab inside the bracket is a tab: only GNU sed reads `[^\t]` so.
+test_sed_in_place $'s/\texcluded:[^\t]*$/\t-/' "$scratch/config/capabilities.tsv"
 expect_scratch_rejected 'a capability whose CI exclusion is deleted is rejected' \
   "macos/dictation: no ./install.sh invocation in .github/workflows/real-install.yml, or in a script it runs, passes --dictation"
 
 # Nor may the reason be anything the schema does not recognise.
 new_scratch selection-scope-value
-sed -i 's/\texcluded:needs a desktop session[^\t]*$/\tnot-in-ci/' \
+test_sed_in_place $'s/\texcluded:needs a desktop session[^\t]*$/\tnot-in-ci/' \
   "$scratch/config/capabilities.tsv"
 expect_scratch_rejected 'an unrecognised ci_scope value is rejected' \
   "macos/dictation: ci_scope must be '-' or 'excluded:<why>'; got 'not-in-ci'"
@@ -579,7 +581,7 @@ expect_scratch_rejected 'an unrecognised ci_scope value is rejected' \
 # An exclusion that stopped being true is a false claim in the registry, so it
 # fails rather than sitting there outranking the workflow.
 new_scratch selection-stale-exclusion
-sed -i 's/^\(sway\tfedora\t.*\)\t-$/\1\texcluded:needs a compositor/' \
+test_sed_in_place 's/^\(sway\tfedora\t.*\)\t-$/\1\texcluded:needs a compositor/' \
   "$scratch/config/capabilities.tsv"
 expect_scratch_rejected 'a CI exclusion the workflow contradicts is rejected' \
   'fedora/sway: ci_scope excludes it from CI, but .github/workflows/real-install.yml selects --sway'
@@ -587,9 +589,9 @@ expect_scratch_rejected 'a CI exclusion the workflow contradicts is rejected' \
 # Selection is read out of the invocation, not searched for in the file: the
 # flag written in a step name or a comment is not a machine that installed it.
 new_scratch selection-mention-only
-sed -i 's/--kde --sway --no-latex/--no-kde --no-latex/g' \
+test_sed_in_place 's/--kde --sway --no-latex/--no-kde --no-latex/g' \
   "$scratch/tests/integration/fedora-clean-install.sh"
-sed -i "s|^      - name: Run clean install, verifier, rerun and state transition\$|      - name: Run clean install with --kde --sway|" \
+test_sed_in_place "s|^      - name: Run clean install, verifier, rerun and state transition\$|      - name: Run clean install with --kde --sway|" \
   "$scratch/.github/workflows/real-install.yml"
 expect_scratch_rejected 'a flag named only in a step title is not selection' \
   'fedora/kde: no ./install.sh invocation in .github/workflows/real-install.yml, or in a script it runs, passes --kde'
@@ -599,7 +601,7 @@ expect_scratch_rejected 'a flag named only in a step title is not selection' \
 # macOS job satisfied the Fedora and Fedora WSL rows as well; nothing on those
 # platforms had ever passed them.
 new_scratch selection-other-platform
-sed -i 's/  --ocaml --ai --codex --firstmate --gnhf --backpass --non-interactive/  --ai --codex --firstmate --gnhf --backpass --non-interactive/' \
+test_sed_in_place 's/  --ocaml --ai --codex --firstmate --gnhf --backpass --non-interactive/  --ai --codex --firstmate --gnhf --backpass --non-interactive/' \
   "$scratch/tests/integration/fedora-clean-install.sh"
 grep -Fq -- '--ocaml' "$scratch/.github/workflows/real-install.yml" ||
   _test_die 'the macOS job must still pass --ocaml, or this case proves nothing'
@@ -610,7 +612,7 @@ expect_scratch_rejected 'a flag passed only on another platform is not evidence 
 # and is evidence for none: the flags it reinstalls are counted where they were
 # first passed.
 new_scratch selection-rerun-only
-sed -i 's/^          \.\/install\.sh --platform macos --theme mocha$/          .\/install.sh --rerun/' \
+test_sed_in_place 's/^          \.\/install\.sh --platform macos --theme mocha$/          .\/install.sh --rerun/' \
   "$scratch/.github/workflows/real-install.yml"
 expect_scratch_rejected 'a bare --rerun is not selection for any platform' \
   'macos/ocaml: no ./install.sh invocation in .github/workflows/real-install.yml, or in a script it runs, passes --ocaml'
@@ -626,7 +628,7 @@ expect_scratch_rejected 'a bare --rerun is not selection for any platform' \
 # walk, and this case proves the annotation is load-bearing rather than
 # decorative.
 new_scratch selection-expect-failure
-sed -i "s|^install_command='./install.sh --platform fedora --kde --sway --no-latex \\\\$|install_command='./install.sh --platform fedora --sway --no-latex \\\\|" \
+test_sed_in_place "s|^install_command='./install.sh --platform fedora --kde --sway --no-latex \\\\$|install_command='./install.sh --platform fedora --sway --no-latex \\\\|" \
   "$scratch/tests/integration/fedora-clean-install.sh"
 grep -Fq -- '--kde' "$scratch/tests/integration/fedora-clean-install.sh" ||
   _test_die 'the negative run must still pass --kde, or this case proves nothing'
@@ -636,11 +638,11 @@ expect_scratch_rejected 'a flag passed only by a run asserted to fail is not evi
 # The second is a dry run, which resolves the plan and stops. It needs no
 # annotation because --dry-run says it itself.
 new_scratch selection-dry-run
-sed -i "s|^install_command='./install.sh --platform fedora --kde --sway --no-latex \\\\$|install_command='./install.sh --platform fedora --sway --no-latex \\\\|" \
+test_sed_in_place "s|^install_command='./install.sh --platform fedora --kde --sway --no-latex \\\\$|install_command='./install.sh --platform fedora --sway --no-latex \\\\|" \
   "$scratch/tests/integration/fedora-clean-install.sh"
-sed -i "s|^base_command='.*$|base_command='./install.sh --platform fedora --sway --no-latex --non-interactive'|" \
+test_sed_in_place "s|^base_command='.*$|base_command='./install.sh --platform fedora --sway --no-latex --non-interactive'|" \
   "$scratch/tests/integration/fedora-clean-install.sh"
-sed -i "s|^printf '\\\\n==> Clean Fedora installation\\\\n'$|run_as_user './install.sh --platform fedora --kde --dry-run'\n\nprintf '\\\\n==> Clean Fedora installation\\\\n'|" \
+test_sed_in_place "s|^printf '\\\\n==> Clean Fedora installation\\\\n'$|run_as_user './install.sh --platform fedora --kde --dry-run'\n\nprintf '\\\\n==> Clean Fedora installation\\\\n'|" \
   "$scratch/tests/integration/fedora-clean-install.sh"
 grep -Fq -- '--kde --dry-run' "$scratch/tests/integration/fedora-clean-install.sh" ||
   _test_die 'the dry run must pass --kde, or this case proves nothing'
@@ -659,11 +661,11 @@ expect_scratch_rejected 'a flag passed only by a dry run is not evidence' \
 # its place by holding the property once the fence is here, not by having
 # failed beforehand.
 new_scratch selection-annotation-comment
-sed -i "s|^install_command='./install.sh --platform fedora --kde --sway --no-latex \\\\$|install_command='./install.sh --platform fedora --sway --no-latex \\\\|" \
+test_sed_in_place "s|^install_command='./install.sh --platform fedora --kde --sway --no-latex \\\\$|install_command='./install.sh --platform fedora --sway --no-latex \\\\|" \
   "$scratch/tests/integration/fedora-clean-install.sh"
-sed -i "s|^base_command='.*$|base_command='./install.sh --platform fedora --sway --no-latex --non-interactive'|" \
+test_sed_in_place "s|^base_command='.*$|base_command='./install.sh --platform fedora --sway --no-latex --non-interactive'|" \
   "$scratch/tests/integration/fedora-clean-install.sh"
-sed -i "s|^# ci-selection: not-an-installation an injected.*$|# ci-selection: not-an-installation ./install.sh --platform fedora --kde would install it|" \
+test_sed_in_place "s|^# ci-selection: not-an-installation an injected.*$|# ci-selection: not-an-installation ./install.sh --platform fedora --kde would install it|" \
   "$scratch/tests/integration/fedora-clean-install.sh"
 expect_scratch_rejected 'an invocation quoted inside an annotation is not selection' \
   'fedora/kde: no ./install.sh invocation in .github/workflows/real-install.yml, or in a script it runs, passes --kde'
@@ -672,7 +674,7 @@ expect_scratch_rejected 'an invocation quoted inside an annotation is not select
 # rather than a comment it skips: a misspelled one would silently leave the row
 # resting on the run whose failure is asserted.
 new_scratch selection-unknown-claim
-sed -i 's/ci-selection: not-an-installation an injected/ci-selection: not-an-instalation an injected/' \
+test_sed_in_place 's/ci-selection: not-an-installation an injected/ci-selection: not-an-instalation an injected/' \
   "$scratch/tests/integration/fedora-clean-install.sh"
 expect_scratch_rejected 'an unrecognised ci-selection claim is rejected' \
   "unknown ci-selection claim 'not-an-instalation'"
@@ -680,7 +682,7 @@ expect_scratch_rejected 'an unrecognised ci-selection claim is rejected' \
 # And a fence with no reason is one nobody can review, like a ci_scope
 # exclusion with no why.
 new_scratch selection-unexplained-fence
-sed -i 's/ci-selection: not-an-installation an injected invalid package aborts this run/ci-selection: not-an-installation/' \
+test_sed_in_place 's/ci-selection: not-an-installation an injected invalid package aborts this run/ci-selection: not-an-installation/' \
   "$scratch/tests/integration/fedora-clean-install.sh"
 expect_scratch_rejected 'a ci-selection fence with no reason is rejected' \
   'must say why this invocation installs nothing'
@@ -690,9 +692,9 @@ expect_scratch_rejected 'a ci-selection fence with no reason is rejected' \
 # in a heredoc body, left the row still claiming to own Dolphin's sftp://
 # support while nothing installed it.
 new_scratch requested-in-message
-sed -i 's/^packages=(kio-extras wget)$/packages=(wget)/' \
+test_sed_in_place 's/^packages=(kio-extras wget)$/packages=(wget)/' \
   "$scratch/platforms/fedora/scripts/install-kde-theme.sh"
-sed -i 's/    info "\$package is already installed"/    info "kio-extras and $package are already installed"/' \
+test_sed_in_place 's/    info "\$package is already installed"/    info "kio-extras and $package are already installed"/' \
   "$scratch/platforms/fedora/scripts/install-kde-theme.sh"
 grep -Fq 'info "kio-extras and $package are already installed"' \
   "$scratch/platforms/fedora/scripts/install-kde-theme.sh" ||
@@ -701,7 +703,7 @@ expect_scratch_rejected 'a package named only in a message is not an install' \
   "fedora/kde: package 'kio-extras' is declared but is not requested by"
 
 new_scratch requested-in-heredoc
-sed -i 's/^packages=(kio-extras wget)$/packages=(wget)/' \
+test_sed_in_place 's/^packages=(kio-extras wget)$/packages=(wget)/' \
   "$scratch/platforms/fedora/scripts/install-kde-theme.sh"
 python3 - "$scratch" <<'PYTHON'
 import pathlib
@@ -928,7 +930,9 @@ if python3 "$scratch/scripts/validate-capabilities.py" 2>/dev/null; then
   printf 'mention-marker: the unmarked control passed, so this case proves nothing.\n' >&2
   exit 1
 fi
-sed -i '2i # verifies: latex' "$scratch/platforms/macos/scripts/verify.sh"
+test_sed_in_place '2i\
+# verifies: latex
+' "$scratch/platforms/macos/scripts/verify.sh"
 python3 "$scratch/scripts/validate-capabilities.py" || {
   printf 'mention-marker: a section carrying the verifies marker must pass.\n' >&2
   exit 1
@@ -964,7 +968,7 @@ set_state_profile() {
 # A name no schema answers to would make doctor reject a state file every
 # machine writes correctly, so it is caught here rather than on a machine.
 new_scratch state-profile-unknown
-sed -i 's/\tmacos-containers\tpodman-machine\t/\tmacos-containers\tnot-a-schema\t/' \
+test_sed_in_place 's/\tmacos-containers\tpodman-machine\t/\tmacos-containers\tnot-a-schema\t/' \
   "$scratch/config/capabilities.tsv"
 expect_scratch_rejected 'a state_profile no schema declares is rejected' \
   "macos/containers: state_profile 'not-a-schema' is not a schema common/lib/profile-state.sh declares"

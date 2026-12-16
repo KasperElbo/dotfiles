@@ -31,7 +31,7 @@ assert_identical() {
 
 assert_mode_600() {
   local path="$1"
-  [[ "$(stat -c '%a' "$path")" == 600 ]] ||
+  [[ "$(test_file_mode "$path")" == 600 ]] ||
     _test_die "expected mode 0600: $path"
 }
 

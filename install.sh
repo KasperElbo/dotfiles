@@ -182,4 +182,12 @@ if [ "$platform" = "macos" ]; then
   exec /bin/bash "$repo_root/scripts/bootstrap-macos.sh" "$@"
 fi
 
-exec "${BASH:-/bin/bash}" "$repo_root/scripts/install-main.sh" "$@"
+# Every other platform's installer is scripts/install-main.sh, which needs a
+# supported Bash. This file runs under whatever its shebang found, Apple's 3.2
+# on a Mac, so handing over the running interpreter refused a Fedora or WSL
+# dry run there even with Homebrew Bash installed. A supported Bash is chosen
+# when there is one; without one, the real installer's own guard says why.
+# shellcheck source=common/lib/modern-bash.sh
+. "$repo_root/common/lib/modern-bash.sh"
+installer_bash="$(modern_bash_find || true)"
+exec "${installer_bash:-${BASH:-/bin/bash}}" "$repo_root/scripts/install-main.sh" "$@"

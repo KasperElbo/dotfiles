@@ -219,11 +219,12 @@ elif ((${#selected_tests[@]} == 0)); then
   # ones. A command missing from here does not go unnoticed: it surfaces as a
   # suite failure somewhere in the middle of the run, naming the tool but not
   # the policy, which is the opposite of the promise above. scp, sftp and ssh
-  # belong to the idempotency, SFTP-baseline and verifier suites, getent and
-  # unlink to the isolated-PATH ones, and curl and sha256sum to every suite
-  # that mocks a download.
+  # belong to the idempotency, SFTP-baseline and verifier suites, unlink to
+  # the isolated-PATH ones, and curl and sha256sum to every suite that mocks a
+  # download. getent is not here: macOS has none, so the suites that run a
+  # Fedora preflight stand a stub in for it rather than link the host's.
   required_commands=(
-    awk bash curl find getent git grep jq mktemp nvim python3 rg scp sed
+    awk bash curl find git grep jq mktemp nvim python3 rg scp sed
     sftp sha256sum ssh stow timeout unlink zsh
   )
 fi

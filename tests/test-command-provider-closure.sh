@@ -105,7 +105,7 @@ for installer in "$repo_root"/platforms/*/install.sh; do
   mkdir -p "$literal_tree/$(dirname "$relative")"
   cp "$installer" "$literal_tree/$relative"
 done
-sed -i 's/^  preflight_platform_command_providers parrot-ctf$/  preflight_commands apt-get awk date find git readlink sudo systemctl/' \
+test_sed_in_place 's/^  preflight_platform_command_providers parrot-ctf$/  preflight_commands apt-get awk date find git readlink sudo systemctl/' \
   "$literal_tree/platforms/parrot-ctf/install.sh"
 run_capture assert_registry_backed_preflight "$literal_tree"
 assert_failure

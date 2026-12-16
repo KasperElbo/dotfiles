@@ -14,8 +14,9 @@
 # upstream's own (mkdp#util#pre_build_version): the binary for this platform
 # exists and reports the version in the plugin's package.json.
 #
-# Written for Apple's Bash 3.2, like lib/verify.sh, because the macOS verifier
-# may run under /bin/bash.
+# Like the rest of common/lib it assumes the repository's Bash 4.4+ runtime.
+# The macOS verifier no longer reaches it under Apple's /bin/bash: it selects a
+# supported Bash through common/lib/modern-bash.sh before loading anything.
 
 if [[ -z "${DOTFILES_COMMON_LOADED:-}" ]]; then
   # shellcheck source=common.sh

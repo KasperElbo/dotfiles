@@ -169,7 +169,17 @@ printf 'PASS: later prepends stay idempotent\n'
 
 # Platform PATH files are layered on top and must not be reordered by us.
 parrot_env="$repo_root/platforms/parrot-ctf/stow/zsh-platform/.config/zsh/platform-env.zsh"
-macos_env="$repo_root/platforms/macos/stow/zsh-platform/.config/zsh/platform-env.zsh"
+# The macOS file with its Homebrew prefix moved into the fixture. Read as
+# shipped, it put the host's real /opt/homebrew/bin on PATH, so on a Mac the
+# shell found the host's mise, and `mise activate` reordered the PATH these
+# cases assert on; on Linux the directory is simply empty. The fixture prefix
+# is empty everywhere.
+homebrew_prefix="$root/homebrew"
+macos_env="$root/macos-platform-env.zsh"
+sed "s|/opt/homebrew|$homebrew_prefix|g" \
+  "$repo_root/platforms/macos/stow/zsh-platform/.config/zsh/platform-env.zsh" >"$macos_env"
+grep -Fq "$homebrew_prefix/bin" "$macos_env" ||
+  _test_die 'the macOS platform file no longer names /opt/homebrew/bin'
 for platform_env in "$parrot_env" "$macos_env"; do
   layered="$(
     env -i HOME="$root/home" XDG_CONFIG_HOME="$root/config" \
@@ -211,10 +221,10 @@ macos_path="$(
       print -l -- \$path
     "
 )"
-assert_eq '/opt/homebrew/opt/coreutils/libexec/gnubin' \
+assert_eq "$homebrew_prefix/opt/coreutils/libexec/gnubin" \
   "$(printf '%s\n' "$macos_path" | tail -n1)" \
   'macOS gnubin must stay the last PATH entry'
-assert_contains "$macos_path" '/opt/homebrew/bin'
+assert_contains "$macos_path" "$homebrew_prefix/bin"
 printf 'PASS: platform PATH contracts survive the uniqueness policy\n'
 
 # A macOS *login* shell, which is the ordinary shape there: zsh is the
@@ -248,7 +258,7 @@ macos_login_path="$(
 assert_eq "$root/home/.local/bin" \
   "$(printf '%s\n' "$macos_login_path" | head -n1)" \
   'user executables must keep the front of PATH in a macOS login shell, after path_helper has reordered it'
-assert_eq '/opt/homebrew/opt/coreutils/libexec/gnubin' \
+assert_eq "$homebrew_prefix/opt/coreutils/libexec/gnubin" \
   "$(printf '%s\n' "$macos_login_path" | tail -n1)" \
   'macOS gnubin must stay last in a login shell too'
 login_duplicates="$(printf '%s\n' "$macos_login_path" | sort | uniq -d)"
@@ -455,7 +465,7 @@ $macos_shims
 $macos_first
 $macos_usr_local" "$(printf '%s\n' "$macos_after_path" | head -n4)" \
   'a macOS login that is not interactive must keep ~/.local/bin and the shims ahead of path_helper'"'"'s directories'
-assert_eq '/opt/homebrew/opt/coreutils/libexec/gnubin' \
+assert_eq "$homebrew_prefix/opt/coreutils/libexec/gnubin" \
   "$(printf '%s\n' "$macos_after_path" | tail -n1)" \
   'macOS gnubin must stay last in a login that is not interactive'
 macos_duplicates="$(printf '%s\n' "$macos_after_path" | sort | uniq -d)"

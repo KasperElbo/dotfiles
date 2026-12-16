@@ -70,3 +70,32 @@ through_link="$(assert_same_spelling "$scratch/logical/file")"
     "'$through_link', not to its physical spelling"
 
 printf 'PASS: both spelling rules agree through a symlinked parent directory\n'
+
+# resolve_path_allowing_missing is GNU `realpath -m` for hosts without it: the
+# Fedora migration resolves Stow links into package directories that have
+# since been removed, so the part that exists is followed physically and the
+# part that does not is kept as the link wrote it.
+physical_scratch="$(resolve_existing_path "$scratch")"
+assert_resolves() {
+  local path="$1" expected="$2" resolved
+  resolved="$(resolve_path_allowing_missing "$path")" ||
+    fail_test "resolve_path_allowing_missing failed on $path"
+  [[ "$resolved" == "$expected" ]] ||
+    fail_test "resolve_path_allowing_missing said '$resolved' for $path; expected '$expected'"
+}
+mkdir -p "$scratch/home/.config"
+ln -s ../../retired/sway/config "$scratch/home/.config/dangling"
+ln -s "$scratch/logical/gone/../file" "$scratch/home/absolute"
+ln -s loop-b "$scratch/loop-a"
+ln -s loop-a "$scratch/loop-b"
+
+assert_resolves "$scratch/logical/file" "$physical_scratch/physical/file"
+assert_resolves "$scratch/home/.config/dangling" "$physical_scratch/retired/sway/config"
+assert_resolves "$scratch/home/absolute" "$physical_scratch/physical/file"
+assert_resolves "$scratch/logical/missing/./deeper/../leaf" \
+  "$physical_scratch/physical/missing/leaf"
+if resolve_path_allowing_missing "$scratch/loop-a" >/dev/null; then
+  fail_test 'resolve_path_allowing_missing followed a symlink loop instead of failing'
+fi
+
+printf 'PASS: a path that is partly missing resolves the way realpath -m resolves it\n'

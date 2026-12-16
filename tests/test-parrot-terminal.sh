@@ -69,6 +69,10 @@ printf 'Unexpected download during idempotent terminal install.\n' >&2
 exit 1
 EOF
 chmod +x "$mock_bin"/* "$home/.local/bin/bat"
+# The suite's own Bash is `bash` on that fixed PATH, as test_isolate_path
+# arranges elsewhere: on a Mac /bin/bash is Apple's 3.2, which the
+# installer's `declare -A` and `mapfile` do not survive.
+ln -sf -- "$BASH" "$mock_bin/bash"
 
 environment=(
   env "HOME=$home" "XDG_CONFIG_HOME=$config" "XDG_DATA_HOME=$data"

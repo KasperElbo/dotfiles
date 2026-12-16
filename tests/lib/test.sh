@@ -14,6 +14,17 @@ TEST_STATUS=0
 TEST_FAILURES=0
 TEST_EXIT_HOOK=""
 
+# macOS sets TMPDIR to a path under /var, a symlink to /private/var, and with a
+# trailing slash, so every "$TMPDIR/name" a suite built was spelled in a way no
+# path the system reports back ever is: `pwd` in such a directory, or a path a
+# product canonicalised, then compared unequal to the one the suite expected.
+# The physical spelling is exported, so the scripts under test build their
+# paths from it too. Linux's /tmp is already physical, so nothing changes there.
+if [[ -n "${TMPDIR:-}" ]]; then
+  TMPDIR="$(cd -P -- "$TMPDIR" 2>/dev/null && pwd)" || TMPDIR="${TMPDIR%/}"
+  export TMPDIR
+fi
+
 # Assertions count the failure and still return 1, so an errexit suite aborts
 # at the first one and the exit trap fails any suite that carried on.
 _test_die() {
@@ -77,8 +88,9 @@ _test_exit_trap() {
 # bootstrap-package and supported-base commands in config/command-providers.tsv
 # plus the basic userland the suites themselves use, all present on both the
 # pinned Fedora validation image and macOS. Anything else a suite needs from
-# the host, such as git, jq, zsh or the Linux-only getent, is named explicitly
-# by that suite.
+# the host, such as git, jq or zsh, is named explicitly by that suite. The
+# Linux-only getent is never linked: a suite that runs a Fedora preflight
+# installs a strict stub for it instead, so the suite runs on a Mac too.
 TEST_HOST_COMMANDS=(
   awk basename bash cat chmod comm cp cut date dirname echo env find grep head id
   install ln ls mkdir mktemp mv paste pwd readlink realpath rm rmdir sed sh
@@ -237,6 +249,29 @@ files_identical() {
     printf end
   )" || return 1
   [[ "$first_content" == "$second_content" ]]
+}
+
+# test_sed_in_place [sed-argument ...] <file>: an in-place sed edit that GNU
+# and BSD sed read the same way. Their -i disagree on the backup suffix: GNU
+# takes it attached and optional, BSD requires one as the next argument, so BSD
+# reads `sed -i 's/.../' file` as a suffix and a script named after the file,
+# and the file is never edited. The file is rewritten rather than replaced, so
+# its mode and inode survive. The script itself must stay portable too: no
+# one-line `1i text`, no `0,/re/` address, and a `;` before a closing brace.
+test_sed_in_place() {
+  (($# >= 2)) || _test_die "test_sed_in_place: expected a sed script and a file" || return 1
+  local file="${!#}" edited status=0
+  edited="$(mktemp "${TMPDIR:-/tmp}/dotfiles-test-sed.XXXXXX")" || return 1
+  sed "${@:1:$#-1}" "$file" >"$edited" && cat -- "$edited" >"$file" || status=$?
+  rm -f -- "$edited"
+  return "$status"
+}
+
+# test_file_mode <path>: the permission bits of path in octal, such as 600.
+# GNU stat spells the format -c '%a' and BSD stat -f '%Lp'; each rejects the
+# other's.
+test_file_mode() {
+  stat -c '%a' -- "$1" 2>/dev/null || stat -f '%Lp' -- "$1"
 }
 
 assert_files_identical() {

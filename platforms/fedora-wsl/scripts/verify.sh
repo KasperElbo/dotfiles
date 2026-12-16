@@ -193,7 +193,9 @@ system_path="$(
 # and when /proc cannot give the start, the entries fail as before.
 wsl_restart_pending="false"
 if [[ "$append_windows_path" == "false" ]]; then
-  wsl_conf_modified="$(stat -c %Y -- "$wsl_conf_file" 2>/dev/null || true)"
+  # date -r rather than stat: GNU and BSD date read a file's time the same
+  # way, while their stat formats share no spelling.
+  wsl_conf_modified="$(date -r "$wsl_conf_file" +%s 2>/dev/null || true)"
   wsl_session_started="$(wsl_session_start_epoch || true)"
   if [[ "$wsl_conf_modified" =~ ^[0-9]+$ && "$wsl_session_started" =~ ^[0-9]+$ ]] &&
     ((wsl_conf_modified > wsl_session_started)); then

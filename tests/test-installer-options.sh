@@ -33,6 +33,11 @@ test_environment=(
   "XDG_CONFIG_HOME=$test_root/config"
   "XDG_DATA_HOME=$test_root/data"
   "XDG_CACHE_HOME=$test_root/cache"
+  # On a Mac, help that reaches the macOS bootstrap asks the host's Homebrew
+  # for its prefix, and brew keeps a cache of its own under $HOME/Library. That
+  # is Homebrew's housekeeping, not state an installer wrote, so it goes
+  # outside the directories the residue check below reads.
+  "HOMEBREW_CACHE=$test_root/homebrew-cache"
   "PATH=$guard_dir:$PATH"
 )
 

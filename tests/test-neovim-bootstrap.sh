@@ -150,7 +150,7 @@ parrot_data="$test_root/parrot-data"
   "$repo_root/common/install-neovim-tools.sh" --profile parrot-ctf >/dev/null
 mapfile -t actual_parrot_packages < <(
   find "$parrot_data/nvim/mason/packages" -mindepth 1 -maxdepth 1 \
-    -type d -printf '%f\n' | sort
+    -type d -exec basename {} \; | sort
 )
 mapfile -t expected_parrot_packages < <(
   sort "$repo_root/nvim-lazyvim/.config/nvim/profiles/parrot-ctf/mason-packages.txt"

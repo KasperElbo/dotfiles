@@ -40,15 +40,18 @@ modern_bash_is_supported() {
 # supported macOS profile, so /opt/homebrew comes first; /usr/local is a
 # compatibility fallback for an Intel machine rather than a supported target.
 # DOTFILES_MODERN_BASH names an interpreter explicitly, which is how the tests
-# reach this without a second Bash installed.
+# reach this without a second Bash installed. DOTFILES_HOMEBREW_BASH_CANDIDATES
+# replaces the two Homebrew paths, so a test can model a Mac without Homebrew
+# Bash on one that has it; set but empty, there are none.
 modern_bash_find() {
   candidate=""
+  # Split on purpose: the replacement is a list of paths.
+  # shellcheck disable=SC2086
   for candidate in \
     "${DOTFILES_MODERN_BASH:-}" \
     "${BASH:-}" \
     "$(command -v bash 2>/dev/null || true)" \
-    /opt/homebrew/bin/bash \
-    /usr/local/bin/bash; do
+    ${DOTFILES_HOMEBREW_BASH_CANDIDATES-/opt/homebrew/bin/bash /usr/local/bin/bash}; do
     if modern_bash_is_supported "$candidate"; then
       printf '%s\n' "$candidate"
       return 0
